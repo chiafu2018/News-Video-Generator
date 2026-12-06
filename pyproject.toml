@@ -1,0 +1,25 @@
+[project]
+name = "news-video-generator"
+version = "0.1.0"
+description = "16:9 long-form financial documentary video generator (Agent + Python hybrid, TTS-API-only, D-drive local rendering)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "google-auth-oauthlib>=1.2.0",
+    "google-genai>=1.0.0",
+    "jieba>=0.42.1",
+    "matplotlib>=3.9.0",
+    "numpy>=2.0.0",
+    "pillow>=10.0.0",
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-mock>=3.11.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

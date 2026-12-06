@@ -1,0 +1,42 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.pytest_tmp/
+.uv-cache/
+.uv-cache-local/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Secrets / local config
+config.yaml
+config.local.yaml
+youtube_client_secret.json
+client_secret*.json
+youtube_token.json
+
+# Generated outputs & working caches
+output/*
+!output/.gitkeep
+work/*
+!work/.gitkeep

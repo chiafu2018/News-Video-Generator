@@ -1,0 +1,193 @@
+"""Focused unit tests for the 16:9 long-form financial documentary pipeline."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from PIL import Image
+import pytest
+
+from src.config import Config
+from src.content.script_loader import validate_and_normalize_script
+from src.export.youtube_uploader import (
+    build_youtube_metadata,
+    estimate_quota_units,
+    main as youtube_upload_main,
+    prepare_thumbnail_file,
+)
+from src.graphics.scenes import render_segment_preview_frame
+from src.production.audio_engine import get_audio_duration, normalize_wav_file, synthesize_sfx_wav
+from src.production.subtitle_renderer import SubtitleRenderer, strip_subtitle_markup
+from src.production.tts_generator import generate_dry_run_wav
+from src.runtime import configure_local_temp_env
+
+
+def test_runtime_temp_env_stays_in_workspace(tmp_path: Path):
+    resolved = configure_local_temp_env(project_root=tmp_path, temp_rel="work/.tmp")
+    assert resolved.exists()
+    assert str(tmp_path.resolve()) in str(resolved)
+
+
+def test_config_parses_seven_gemini_keys(tmp_path: Path):
+    cfg_file = tmp_path / "config.yaml"
+    cfg_file.write_text(
+        "\n".join(
+            [
+                "api:",
+                "  google_gemini_key_1: k1",
+                "  google_gemini_key_2: k2",
+                "  google_gemini_key_7: k7",
+                "video:",
+                "  resolution: [1920, 1080]",
+                "  codec: auto",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    cfg = Config(str(cfg_file))
+    assert cfg.api.google_gemini_keys == ["k1", "k2", "k7"]
+    assert cfg.video.resolution == [1920, 1080]
+    assert cfg.video.codec == "auto"
+
+
+def test_script_loader_validates_all_visual_types():
+    demo_path = Path(__file__).resolve().parent.parent / "content" / "demo_tsmc_storm" / "metadata.json"
+    raw = json.loads(demo_path.read_text(encoding="utf-8"))
+    normalized = validate_and_normalize_script(raw)
+    assert len(normalized["segments"]) == 8
+    types = {seg["visual"]["type"] for seg in normalized["segments"]}
+    assert {
+        "image_ken_burns",
+        "portrait_split",
+        "chapter_card",
+        "newspaper_highlight",
+        "timeline",
+        "data_chart",
+        "causal_flow",
+        "scenario_matrix",
+    }.issubset(types)
+
+
+def test_script_loader_rejects_invalid_visual_type():
+    with pytest.raises(ValueError, match="visual.type"):
+        validate_and_normalize_script(
+            {
+                "segments": [
+                    {
+                        "narration": "測試旁白",
+                        "visual": {"type": "unsupported_scene"},
+                    }
+                ]
+            }
+        )
+
+
+def test_subtitle_renderer_writes_clean_srt_and_styled_ass(tmp_path: Path):
+    renderer = SubtitleRenderer(resolution=(1920, 1080))
+    srt_path = tmp_path / "sub.srt"
+    ass_path = tmp_path / "sub.ass"
+    renderer.generate_files(
+        [
+            {
+                "start_time": 0.0,
+                "end_time": 4.0,
+                "text": "台積電營收創新高但關稅風險上升",
+                "subtitles": [
+                    ["台積電營收 **創歷史新高**", "但關稅風險 !!急遽上升!!"],
+                ],
+            }
+        ],
+        srt_path,
+        ass_path,
+    )
+
+    srt_text = srt_path.read_text(encoding="utf-8")
+    ass_text = ass_path.read_text(encoding="utf-8-sig")
+
+    assert "**" not in srt_text
+    assert "!!" not in srt_text
+    assert "創歷史新高" in srt_text
+    assert strip_subtitle_markup("**黃金**與!!警示!!") == "黃金與警示"
+    assert r"{\c&H004FD5FF&}創歷史新高" in ass_text
+    assert r"{\c&H006B6BFF&}急遽上升" in ass_text
+    assert "WrapStyle: 0" in ass_text
+
+
+def test_default_audio_pace_matches_shorts_fast_energy():
+    cfg = Config(allow_missing=True)
+    assert "1.1 faster" in cfg.audio.google_tts_speed_hint
+    assert "fast-paced" in cfg.audio.google_tts_style_prompt
+
+
+def test_programmatic_scene_renderers_produce_1080p_frames(tmp_path: Path):
+    sample_img = tmp_path / "portrait.png"
+    Image.new("RGB", (1080, 1920), (180, 140, 100)).save(sample_img)
+
+    demo_path = Path(__file__).resolve().parent.parent / "content" / "demo_tsmc_storm" / "metadata.json"
+    normalized = validate_and_normalize_script(json.loads(demo_path.read_text(encoding="utf-8")))
+
+    for seg in normalized["segments"]:
+        vtype = seg["visual"]["type"]
+        img_path = sample_img if vtype in ("image_ken_burns", "portrait_split") else None
+        frame = render_segment_preview_frame(seg, resolved_image_path=img_path, size=(1920, 1080))
+        assert frame.size == (1920, 1080)
+        assert frame.mode == "RGB"
+
+
+def test_audio_sfx_and_normalization(tmp_path: Path):
+    chime = tmp_path / "chime.wav"
+    synthesize_sfx_wav("chime", chime)
+    assert get_audio_duration(chime) > 1.0
+
+    norm = tmp_path / "chime_norm.wav"
+    normalize_wav_file(chime, norm)
+    assert norm.exists() and norm.stat().st_size > 0
+
+    dry = tmp_path / "dry.wav"
+    generate_dry_run_wav("這是一段用來測試長度的繁體中文旁白示範文字", dry)
+    assert get_audio_duration(dry) >= 3.0
+
+
+def test_youtube_metadata_builder_and_review_gate(tmp_path: Path, monkeypatch):
+    fake_mp4 = tmp_path / "ep01.mp4"
+    fake_mp4.write_bytes(b"fake-mp4-data")
+    fake_srt = tmp_path / "ep01.srt"
+    fake_srt.write_text("1\n00:00:00,000 --> 00:00:02,000\n測試字幕\n", encoding="utf-8")
+
+    meta = build_youtube_metadata(
+        video_path=fake_mp4,
+        script_data={
+            "title": "輝達財報遲交風暴：黃仁勳與台灣 AI 供應鏈全解析",
+            "subtitle": "六分鐘看懂事件時間軸與台積電關鍵防線",
+            "tags": ["輝達", "台積電", "輝達", "0050"],
+        },
+        chapters_text="00:45 第一章：時間軸\n02:10 第二章：台股衝擊\n",
+        privacy="public",
+        publish_at="2026-12-07T12:00:00+08:00",
+    )
+    assert meta["snippet"]["defaultLanguage"] == "zh-TW"
+    assert "00:00 開場" in meta["snippet"]["description"]
+    assert "00:45 第一章：時間軸" in meta["snippet"]["description"]
+    assert meta["status"]["privacyStatus"] == "private"
+    assert meta["status"]["publishAt"] == "2026-12-07T12:00:00+08:00"
+    assert meta["snippet"]["tags"].count("輝達") == 1
+    assert estimate_quota_units(upload_srt=True, upload_thumbnail=True) == 2050
+
+    # Mandatory review gate: without --confirm-upload, OAuth must NEVER be called!
+    called = {"auth": False}
+
+    def _forbid_auth(*args, **kwargs):
+        called["auth"] = True
+        raise AssertionError("OAuth must not run without --confirm-upload")
+
+    monkeypatch.setattr("src.export.youtube_uploader.get_authenticated_service", _forbid_auth)
+    rc = youtube_upload_main(["--video", str(fake_mp4)])
+    assert rc == 0
+    assert called["auth"] is False
+
+    # Thumbnail conversion stays <= 2MB
+    big_png = tmp_path / "thumb.png"
+    Image.new("RGB", (2560, 1440), (30, 60, 120)).save(big_png)
+    ready = prepare_thumbnail_file(big_png, tmp_path / "tmp")
+    assert ready.exists()
+    assert ready.stat().st_size <= 2 * 1024 * 1024

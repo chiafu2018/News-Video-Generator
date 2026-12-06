@@ -1,0 +1,139 @@
+---
+name: long-form-finance-video
+description: >-
+  Two-stage Agent + Python workflow to produce crisp, fast-paced 16:9 horizontal
+  financial documentary videos (5-8 minutes) for Taiwan & global macro audiences.
+  Supports #1 人物風暴深度拆解 (5-Act Johnny Harris / Economist documentary) and
+  #3 「如果…」極端情境沙盤推演 (What-If 3-scenario stress test). Enforces
+  workspace-local caches/temp files, zero local GPU image generation, quota-saving
+  5-8 Google AI Pro 16:9 illustrations paired with native 30fps FFmpeg xfade
+  motion graphics, 1:1 verbatim subtitles matching narration, Shorts-grade 1.1x
+  energetic TTS pacing, pre-render storyboard verification, and TTS-API-only
+  FFmpeg rendering reproducible on any machine.
+---
+
+# 16:9 Long-Form Financial Documentary Workflow (Agent + Python Hybrid)
+
+Use this skill whenever the user wants to create a **5–8 minute 16:9 horizontal financial documentary** (`#1 人物風暴深度拆解` or `#3 如果…極端情境沙盤推演`) in `News-Video-Generator`. All rules below are designed so **any machine** reproduces the exact same broadcast-grade speed, smoothness, and visual consistency.
+
+---
+
+## Hard Architecture & Cross-Machine Rules (Mandatory)
+
+1. **Workspace-Local Temp & Cache Isolation (Zero System-Drive Bloat)**:
+   - Keep `.venv`, `.uv-cache`, temp files (`TEMP`/`TMP`/`MPLCONFIGDIR`), content bundles, generated images, working clips, audio, and exported MP4s strictly inside the repository directory (on Windows machines with a dedicated data drive such as `D:\News-Video-Generator`, keep everything on `D:`).
+   - Whenever an image generation tool saves a temporary image outside the repository (e.g., under `.gemini/antigravity/brain/`), immediately convert/move it into `content/<bundle>/` and **delete the external copy**.
+   - Always run `uv` with `$env:UV_CACHE_DIR = "<repo>/.uv-cache"` (PowerShell) or `UV_CACHE_DIR="<repo>/.uv-cache"` (bash).
+
+2. **NO Local GPU Image Generation & NO 2.5D Depth Parallax**:
+   - NEVER use a local GPU for SDXL/FLUX/Diffusers image generation or local AI video generation, and do NOT apply 2.5D depth parallax warping (which degrades crisp painterly brushstrokes).
+   - Visual composition strictly combines:
+     - **5–8 Google AI Pro 16:9 editorial illustrations** (single-shot per image, rich *The Economist* / *WSJ* gouache-and-oil painterly daylight style, zero text/watermarks, uncluttered lower 18% foreground for subtitles).
+     - **Optional reusable portraits** from `assets_library/people/` (even 9:16 vertical portraits fit cleanly without cropping via `portrait_split`).
+     - **Programmatic 16:9 motion graphics** (`chapter_card`, `newspaper_highlight`, `timeline`, `data_chart`, `causal_flow`, `scenario_matrix`) for **60–75%** of segments (zero image quota!).
+
+3. **Shorts-Grade Energetic Pacing — NEVER Slow Down to Pad Duration (Mandatory)**:
+   - Never intentionally slow down narration speed (e.g., 1.0x "calm" drawl) to hit a target runtime. Shorter, tighter, high-retention videos always beat padded slow ones.
+   - Always keep `config.yaml` audio settings aligned with Shorts' crisp explainer energy (~6.0–6.5 Traditional Chinese chars/sec):
+     - `google_tts_style_prompt: "Deliver this narration in a confident, clear, fast-paced financial explainer style."`
+     - `google_tts_speed_hint: "Speak 1.1 faster than usual"`
+     - `segment_padding_seconds: 0.22`, `chapter_pause_seconds: 0.45`, silent `chapter_card` duration `2.2–3.2s`.
+   - `TTSGenerator` uses multi-key round-robin failover (`google_gemini_key_1..N`) and explicitly sets `http_options=types.HttpOptions(api_version="v1beta")` so `google-genai >= 3.x` works reliably with `gemini-3.1-flash-tts-preview` and `speechConfig`.
+
+4. **Jitter-Free 30fps Visual Rendering Standard (Built Into `video_engine.py`)**:
+   - `image_ken_burns` MUST use **4x (8K, `7680×4320`) Lanczos supersampling** before FFmpeg `zoompan` so sub-pixel positioning eliminates integer-pixel micro-jitter.
+   - All programmatic motion graphics (`chapter_card`, `newspaper_highlight`, `data_chart`, `timeline`, `causal_flow`, `scenario_matrix`, `portrait_split`) MUST render via **native FFmpeg true-30fps `xfade`** (`wiperight` / `wipeup` / `fade`) over crisp stage PNGs — never low-fps stepped frame concat.
+   - Encoder auto-probes `h264_nvenc` (requires NVIDIA driver 570+ for NVENC API 13.0 on recent FFmpeg builds) and falls back seamlessly to multithreaded `libx264 -preset veryfast -crf 20`.
+
+5. **1:1 Verbatim Subtitles Rule for Long-Form Videos (Mandatory)**:
+   - Unlike 60-second Shorts (which may condense captions to highlights), **long-form 16:9 documentaries MUST have 1:1 verbatim subtitles matching the spoken `narration`**.
+   - **Zero omitted clauses or paraphrased summaries**: Every single spoken sentence/clause in `narration` must appear in `subtitles` in exact spoken order so viewers listening and reading simultaneously never experience audio-visual mismatch, and YouTube `.srt` indexing captures every keyword.
+   - **Allowed display normalization only**: Spoken Chinese numbers written for accurate TTS pronunciation (e.g., `百分之七點八`, `四萬零九百六十三點`, `二零二六年`) SHOULD be displayed cleanly as readable digits in `subtitles` (`7.8%`, `40,963 點`, `2026 年`).
+   - **Snappy Cue Rhythm**: Break each 12–22s spoken segment into **4–6 short timed cues** (~2.5–4.0s per cue). Prefer **1 crisp wide line (14–24 Traditional Chinese chars)** or balanced **2 short lines (12–18 chars each)**—never stack 3+ lines, and never split compound nouns, person names, or numbers across lines (`台積電`, `黃仁勳`, `2,650 億美元`, `0050`).
+   - **Selective Inline Emphasis**: Highlight 1–2 high-impact numbers or verdicts per cue using:
+     - `**關鍵數字或核心結論**` -> luminous gold (`#FFD54F`)
+     - `!!重挫、風險或警訊!!` -> vibrant coral-red (`#FF6B6B`)
+   - **Fast Subtitle-Only Iteration**: `cli.py` excludes `subtitles` from per-clip video fingerprints, so editing `subtitles` reuses 100% of cached TTS WAVs and 100% of cached 1080p clips (re-burns ASS + exports SRT in ~20–30s with zero TTS cost!).
+
+6. **Editorial Fact-Check & "Goldilocks Depth" Standard (Mandatory)**:
+   - **100% Verified Facts, Zero Fabrication**: Cross-check at least 2–3 credible sources via `search_web` before Stage 1. Explicitly tag verification status (`✅ 已證實新聞` / `⚠️ 市場傳聞` / `🧪 情境沙盤推演`). Never invent numbers or present hypothetical estimates as verified facts.
+   - **Right Depth for General YouTube Audiences ("不能太膚淺，也不能太深入")**: Anchor arguments with real verified numbers and financial logic, but translate accounting/technical jargon into plain, direct Taiwanese Mandarin. Avoid excessive dramatic adjectives (`史詩級`, `驚天動地`, `慘烈無比`); let concrete facts, numbers, and clean causal chains carry the punch.
+
+7. **Two-Stage Confirmation (Mandatory)**:
+   - **Stage 1**: Research & fact-check -> design 5-Act structure -> present verified data, title options, full segment visual table (limiting new `image_ken_burns` illustrations to 5–8), and English prompts -> **STOP and wait for user approval**.
+   - **Stage 2**: Only AFTER approval -> generate custom 16:9 illustrations (single-shot, move to workspace, delete external copies) -> write `content/<bundle>/metadata.json` with **1:1 verbatim `subtitles`** -> run `--preview-storyboard` and visually inspect `work/storyboard_<bundle>.png` -> execute `generate.py`.
+
+---
+
+## Cross-Machine Environment Setup Checklist
+
+To reproduce identical visual quality and speed on any new computer:
+1. **System Requirements**:
+   - Python `>= 3.11`, `uv`, and `FFmpeg` (with `libass`, `xfade`, `zoompan`; optionally NVIDIA driver `>= 570.0` for `h264_nvenc`).
+   - Traditional Chinese fonts installed on the OS:
+     - Headings/Newspaper Serif: `NotoSerifTC-VF.ttf` (fallback: `msjhbd.ttc`)
+     - Bold Sans & Burned ASS Subtitles: `msjhbd.ttc` / `Microsoft JhengHei` (fallback: `NotoSansTC-VF.ttf`)
+2. **Configuration**:
+   - Copy `example_config.yaml` to `config.yaml` and fill in `api.google_gemini_key_1..N` (7–9 keys recommended for fast zero-wait round-robin TTS).
+   - Keep `audio.google_tts_style_prompt` and `audio.google_tts_speed_hint` at the Shorts-grade 1.1x fast-paced defaults.
+   - Optionally point `paths.shared_assets_library_dir` and `paths.shared_music_dir` to your Shorts repo or place reusable images in `assets_library/` and BGM in `music/music.mp3`.
+3. **Commands**:
+   ```powershell
+   $env:UV_CACHE_DIR = "$PWD\.uv-cache"
+   uv sync
+
+   # 1. Pre-render 16:9 storyboard visual audit (ZERO TTS calls)
+   uv run generate.py --content "content/<bundle>" --preview-storyboard
+
+   # 2. Optional zero-API dry-run MP4 test
+   uv run generate.py --content "content/<bundle>" --dry-run --output "<name>_dryrun"
+
+   # 3. Full production render (TTS + 30fps clips + BGM + libass 1:1 subtitles + YouTube chapters)
+   uv run generate.py --content "content/<bundle>" --output "<name>"
+   ```
+
+---
+
+## Episode Structures & Visual Scene Types Reference
+
+### Format A (Primary): `#1 人物風暴深度拆解` (5.5–7 min, 22–26 segments)
+- **Opening Hook (0:00–0:50)**: Dramatic contrast illustration (`image_ken_burns`) + `newspaper_highlight` + `portrait_split` raising 3 personal questions.
+- **Act 1 · 事件時間軸還原**: `chapter_card` -> `timeline` -> `image_ken_burns` / `data_chart` / `newspaper_highlight`.
+- **Act 2 · 背後商業與權力邏輯**: `chapter_card` -> `newspaper_highlight` -> `causal_flow` -> `portrait_split` / `image_ken_burns`.
+- **Act 3 · 產業基本面驗證**: `chapter_card` -> `portrait_split` -> `data_chart`.
+- **Act 4 · 台灣視角三部曲**: `chapter_card` -> Stocks/Supply Chain, Livelihood/Rates/FX, Silicon Shield/Geopolitics.
+- **Act 5 · 未來關鍵指標與三劇本推演**: `chapter_card` -> `scenario_matrix` -> closing `image_ken_burns` with natural disclaimer (`以上純屬個人資訊整理與觀點分享，非投資建議`) + debate CTA.
+
+### Format B (Evergreen): `#3 「如果…」極端情境沙盤推演` (5.5–7 min, 20–24 segments)
+- Clearly labeled `format: "what_if_scenario"` (`🧪 情境沙盤推演`), built around a chronological domino simulation (`Day 1–30` -> `Day 30–180` -> `Day 180–365`) anchored strictly in verified real-world data and historical crash benchmarks, closing with a 3-scenario `scenario_matrix` and 3 actionable self-check indicators.
+
+### All 8 Built-In 16:9 Scene Types (Bottom 14.5% Reserved Clean for Subtitles)
+
+| `visual.type` | Purpose | Transition / Motion | Quota Cost |
+| :--- | :--- | :--- | :--- |
+| `image_ken_burns` | Hero editorial art (5–8 max per episode) | 8K 4x sub-pixel smooth zoom | 1 Google AI Pro 16:9 image |
+| `portrait_split` | 9:16 portrait matte left + quote/bullets right | 30fps `fade` bullet reveals | **0 quota** (reuses `assets_library/people/`) |
+| `chapter_card` | 5-Act divider + soft chime + YouTube chapter | 30fps `wiperight` reveal | **0 quota** |
+| `newspaper_highlight` | Press clipping + yellow highlighter sweep | 30fps `wiperight` highlight | **0 quota** |
+| `timeline` | 2–5 chronological milestones | 30fps `wiperight` step reveals | **0 quota** |
+| `data_chart` | Matplotlib `bar` / `line` / `area` (exact decimals) | 30fps `wipeup` / `wiperight` | **0 quota** |
+| `causal_flow` | 3–4 step supply-chain / macro chain | 30fps `fade` step reveals | **0 quota** |
+| `scenario_matrix` | 3-column What-If matrix (樂觀/基準/極端) | 30fps `fade` column reveals | **0 quota** |
+
+---
+
+## Stage 3 (Optional): YouTube Upload (`upload_youtube.py`) — Mandatory Human Review Gate
+
+- **HARD RULE — NEVER AUTO-UPLOAD**: After rendering any video, **NEVER** invoke `upload_youtube.py --confirm-upload` on your own. The user **MUST** review the finished video first (`審片`).
+- **Required Sequence When User Asks to Upload**:
+  1. Craft **maximum-CTR, maximum-reach, 100%-factual** YouTube metadata (zero fabricated numbers!):
+     - **Title** (`<= 40` Chinese characters so mobile never truncates the hook): strong curiosity gap + real concrete number from the script + direct personal stake (`台積電` / `0050` / `台股` / `房價` / major ticker). Always offer 1 primary title + 1 alternative.
+     - **Description**: first 2 lines packed with high-intent search keywords above the "Show more" fold -> 4 concise bullet takeaways -> exact verified `📌 章節時間軸` starting at `00:00` (from `output/<episode>_chapters.txt`) -> 1 comment-driving debate question -> financial disclaimer -> 5–7 focused `#hashtags`.
+     - **Tags** (15–20 high-volume Taiwan + US finance keywords within YouTube's 480-char total budget).
+  2. Present the clickable local `.mp4` link plus the full proposed title, description, tags, privacy setting, and quota estimate (`1,600 / 10,000` free daily units, zero AI tokens).
+  3. Explicitly ask the user to review the video and confirm (`審片確認後是否上傳？`).
+  4. **ONLY after explicit user approval** for that specific video, run:
+     ```powershell
+     uv run upload_youtube.py --episode "<episode_name>" --title "<approved_title>" --description-file "<desc_txt>" --tags "<comma_tags>" --privacy private --confirm-upload
+     ```
+  5. Default to `--privacy private` (safe draft workflow & compatible with unverified Google Cloud OAuth apps) and least-privilege `youtube.upload` scope. Keep `youtube_client_secret.json` and `youtube_token.json` strictly local and gitignored.

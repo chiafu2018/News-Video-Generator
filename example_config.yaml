@@ -1,0 +1,44 @@
+# News Video Generator Configuration (16:9 Long-Form Documentary, TTS-API-Only)
+# Copy this file to config.yaml and fill in your Google Gemini API key(s) for TTS.
+# All intermediate caches, temp files, clips, and renders stay strictly under this D: workspace.
+
+api:
+  google_gemini_key_1: ""
+  google_gemini_key_2: ""
+  google_gemini_key_3: ""
+  google_gemini_key_4: ""
+  google_gemini_key_5: ""
+  google_gemini_key_6: ""
+  google_gemini_key_7: ""
+
+paths:
+  music_dir: "music"
+  output_dir: "output"
+  work_dir: "work"
+  temp_dir: "work/.tmp"
+  assets_library_dir: "assets_library"
+  # Optional: reuse existing portraits/scenes and BGM from your Shorts repository
+  shared_assets_library_dir: "D:/Invest-Shorts-Generator/assets_library"
+  shared_music_dir: "D:/Invest-Shorts-Generator/music"
+
+video:
+  resolution: [1920, 1080]
+  fps: 30
+  # "auto" probes h264_nvenc (RTX 3070) first and falls back to fast multithreaded libx264 if driver < 570
+  codec: "auto"
+  bitrate: "6000k"
+  nvenc_preset: "p4"
+  x264_preset: "veryfast"
+  crf: 20
+
+audio:
+  google_tts_model: "gemini-3.1-flash-tts-preview"
+  google_tts_language_code: "cmn-tw"
+  google_tts_voice_name: "Achird"
+  google_tts_style_prompt: "Deliver this narration in a confident, clear, fast-paced financial explainer style."
+  google_tts_speed_hint: "Speak 1.1 faster than usual"
+  tts_request_delay_seconds: 30.0
+  background_music_volume: 0.14
+  chapter_pause_seconds: 0.45
+  segment_padding_seconds: 0.22
+  sfx_volume: 0.25
