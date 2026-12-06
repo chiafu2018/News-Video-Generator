@@ -4,6 +4,19 @@
   "format": "what_if_scenario",
   "market": "US_TW",
   "date": "2026-12-06",
+  "thumbnail": {
+    "layout": "hero_split",
+    "image": "001.png",
+    "crop_x_ratio": 0.62,
+    "crop_y_ratio": 0.44,
+    "badge": "如果AI預算砍半？",
+    "headline_top": "台股4萬點",
+    "headline_bottom": "回測28,000？",
+    "headline_bottom_color": "gold",
+    "sub_pill": "0050・年終・房價 365天推演",
+    "accent": "gold",
+    "channel_tag": "矽谷看台股"
+  },
   "segments": [
     {
       "id": "001",

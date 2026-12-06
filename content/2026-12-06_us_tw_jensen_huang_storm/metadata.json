@@ -4,6 +4,18 @@
   "format": "person_storm_deep_dive",
   "market": "US_TW",
   "date": "2026-12-06",
+  "thumbnail": {
+    "layout": "portrait_drama",
+    "image": "people/jensen_huang_hearing.png",
+    "crop_y_ratio": 0.36,
+    "badge": "20年首遲交 · 單日暴跌7.8%",
+    "headline_top": "黃仁勳260次",
+    "headline_bottom": "「我不記得」",
+    "headline_bottom_color": "gold",
+    "sub_pill": "台積電・0050撐得住？",
+    "accent": "red",
+    "channel_tag": "矽谷看台股"
+  },
   "segments": [
     {
       "id": "001",

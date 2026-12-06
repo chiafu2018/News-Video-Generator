@@ -217,4 +217,12 @@ def validate_and_normalize_script(script: Dict[str, Any]) -> Dict[str, Any]:
             if cleaned:
                 normalized_script[field] = cleaned
 
+    if isinstance(script.get("tags"), list):
+        cleaned_tags = [str(item).strip() for item in script["tags"] if str(item).strip()]
+        if cleaned_tags:
+            normalized_script["tags"] = cleaned_tags
+
+    if isinstance(script.get("thumbnail"), dict):
+        normalized_script["thumbnail"] = dict(script["thumbnail"])
+
     return normalized_script

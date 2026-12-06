@@ -122,18 +122,25 @@ To reproduce identical visual quality and speed on any new computer:
 
 ---
 
-## Stage 3 (Optional): YouTube Upload (`upload_youtube.py`) — Mandatory Human Review Gate
+## Stage 3 (Optional): High-CTR Cover Thumbnail & YouTube Upload (`upload_youtube.py`) — Mandatory Human Review Gate
 
-- **HARD RULE — NEVER AUTO-UPLOAD**: After rendering any video, **NEVER** invoke `upload_youtube.py --confirm-upload` on your own. The user **MUST** review the finished video first (`審片`).
+- **LONG-FORM THUMBNAIL RULE (16:9 Long-Form ONLY — Shorts DO NOT need custom thumbnails)**:
+  - Before presenting any finished 16:9 long-form video for upload review, ALWAYS include a `"thumbnail"` spec in `metadata.json` and generate a crisp **1280×720 (`< 2MB` JPEG)** high-CTR cover (`output/<episode>_thumbnail.jpg`) via `generate.py` (or fast standalone `uv run generate.py --content "content/<bundle>" --output "<episode>" --thumbnail-only`).
+  - Zero extra image-generation quota: reuse the episode's best portrait (`layout: "portrait_drama"`) or dramatic 16:9 hero illustration (`layout: "hero_split"`).
+  - Visually inspect the generated thumbnail JPEG via `read_file` before showing it to the user: verify ultra-large mobile-legible 2-line headline (`headline_top` + `headline_bottom`), high-contrast alert `badge`, punchy left-aligned `sub_pill`, `channel_tag` (`矽谷看台股`), zero fabricated numbers, and a clean bottom-right zone (so YouTube's duration pill never covers text).
+- **HARD RULE — NEVER AUTO-UPLOAD**: After rendering any video or thumbnail, **NEVER** invoke `upload_youtube.py --confirm-upload` on your own. The user **MUST** review the finished video and thumbnail first (`審片＋審封面`).
 - **Required Sequence When User Asks to Upload**:
   1. Craft **maximum-CTR, maximum-reach, 100%-factual** YouTube metadata (zero fabricated numbers!):
+     - **Thumbnail**: 1280×720 `output/<episode>_thumbnail.jpg` (auto-discovered by `upload_youtube.py`; only +50 free quota units).
      - **Title** (`<= 40` Chinese characters so mobile never truncates the hook): strong curiosity gap + real concrete number from the script + direct personal stake (`台積電` / `0050` / `台股` / `房價` / major ticker). Always offer 1 primary title + 1 alternative.
      - **Description**: first 2 lines packed with high-intent search keywords above the "Show more" fold -> 4 concise bullet takeaways -> exact verified `📌 章節時間軸` starting at `00:00` (from `output/<episode>_chapters.txt`) -> 1 comment-driving debate question -> financial disclaimer -> 5–7 focused `#hashtags`.
      - **Tags** (15–20 high-volume Taiwan + US finance keywords within YouTube's 480-char total budget).
-  2. Present the clickable local `.mp4` link plus the full proposed title, description, tags, privacy setting, and quota estimate (`1,600 / 10,000` free daily units, zero AI tokens).
-  3. Explicitly ask the user to review the video and confirm (`審片確認後是否上傳？`).
+  2. Present the clickable local `.mp4` link, the generated `_thumbnail.jpg` link, plus the full proposed title, description, tags, privacy setting, and quota estimate (`1,650 / 10,000` free daily units with thumbnail, zero AI tokens).
+  3. Explicitly ask the user to review the video & thumbnail and confirm (`審片與封面確認後是否上傳？`).
   4. **ONLY after explicit user approval** for that specific video, run:
      ```powershell
      uv run upload_youtube.py --episode "<episode_name>" --title "<approved_title>" --description-file "<desc_txt>" --tags "<comma_tags>" --privacy private --confirm-upload
+     # Or attach a reviewed thumbnail to an already-uploaded video (+50 quota):
+     uv run upload_youtube.py --video-id "<video_id>" --thumbnail "output/<episode_name>_thumbnail.jpg" --confirm-upload
      ```
   5. Default to `--privacy private` (safe draft workflow & compatible with unverified Google Cloud OAuth apps) and least-privilege `youtube.upload` scope. Keep `youtube_client_secret.json` and `youtube_token.json` strictly local and gitignored.

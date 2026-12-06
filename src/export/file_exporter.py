@@ -16,6 +16,7 @@ class FileExporter:
         filename: str,
         srt_path: str | Path | None = None,
         chapters: List[tuple[float, str]] | None = None,
+        thumbnail_path: str | Path | None = None,
     ) -> Dict[str, str]:
         out_dir = Path(output_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -44,6 +45,13 @@ class FileExporter:
             lines = [f"{self._format_yt_time(ts)} {label}" for ts, label in chapters]
             chapters_dest.write_text("\n".join(lines) + "\n", encoding="utf-8")
             result["chapters"] = str(chapters_dest)
+
+        if thumbnail_path and Path(thumbnail_path).is_file():
+            thumb_src = Path(thumbnail_path)
+            thumb_ext = thumb_src.suffix.lower() or ".jpg"
+            thumb_dest = out_dir / f"{clean_name}_thumbnail{thumb_ext}"
+            shutil.copy2(thumb_src, thumb_dest)
+            result["thumbnail"] = str(thumb_dest)
 
         return result
 

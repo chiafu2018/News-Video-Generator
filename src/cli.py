@@ -15,6 +15,7 @@ from src.content.asset_loader import LocalAssetResolver
 from src.content.script_loader import validate_and_normalize_script
 from src.export.file_exporter import FileExporter
 from src.graphics.scenes import SCENE_RENDERER_VERSION
+from src.graphics.thumbnail import infer_default_thumbnail_spec, render_youtube_thumbnail
 from src.pipeline.checkpoint import (
     build_run_identity,
     can_reuse_stage,
@@ -69,6 +70,11 @@ def main() -> int:
         help="Generate a 16:9 storyboard contact sheet PNG without calling Gemini TTS",
     )
     parser.add_argument(
+        "--thumbnail-only",
+        action="store_true",
+        help="Generate only the 1280x720 high-CTR YouTube thumbnail JPEG into output/ (zero TTS calls)",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Render full 16:9 MP4 using local silent timing tracks (zero Gemini TTS API calls)",
@@ -112,6 +118,25 @@ def main() -> int:
             print(f"\nSuccess! 16:9 storyboard saved to: {preview_path}")
             return 0
 
+    if args.thumbnail_only:
+        print("\n*** News Video Generator (16:9 YouTube Thumbnail Only) ***")
+        print(f"Content: {args.content}\n")
+        try:
+            thumb_path = run_thumbnail_only(
+                content=args.content,
+                output_filename=args.output,
+            )
+        except InputFileError as exc:
+            print(f"Input error: {exc}")
+            return 1
+        except Exception as exc:
+            print(f"\nError: {exc}")
+            traceback.print_exc()
+            return 1
+        else:
+            print(f"\nSuccess! 1280x720 YouTube thumbnail saved to: {thumb_path}")
+            return 0
+
     mode_label = "DRY-RUN (No TTS API)" if args.dry_run else "Local Graphics + Gemini TTS Only"
     print(f"\n*** News Video Generator 16:9 ({mode_label}) ***")
     print(f"Content: {args.content}\n")
@@ -139,6 +164,8 @@ def main() -> int:
             print(f"Subtitles saved to: {result['srt']}")
         if result.get("chapters"):
             print(f"YouTube chapters saved to: {result['chapters']}")
+        if result.get("thumbnail"):
+            print(f"YouTube thumbnail saved to: {result['thumbnail']}")
         return 0
 
 
@@ -164,6 +191,42 @@ def run_storyboard_preview(content: str, output_filename: str | None = None) -> 
         assets_library_dir=config.paths.assets_library_dir,
         shared_assets_library_dir=config.paths.shared_assets_library_dir,
     )
+
+
+def _render_episode_thumbnail(
+    script: Dict[str, Any],
+    bundle_dir: Path,
+    resolver: LocalAssetResolver,
+    output_path: Path,
+) -> Path:
+    spec = dict(script.get("thumbnail") or infer_default_thumbnail_spec(script))
+    img_ref = spec.get("image") or spec.get("asset_file")
+    img_path = resolver.resolve_image_path(str(img_ref), bundle_dir) if img_ref else None
+    return render_youtube_thumbnail(spec=spec, image_path=img_path, output_path=output_path)
+
+
+def run_thumbnail_only(content: str, output_filename: str | None = None) -> Path:
+    if not content or not str(content).strip():
+        raise InputFileError("Missing --content path or bundle name")
+
+    script_source = _load_script_source(content)
+    bundle_dir = script_source["path"].parent
+    raw_script = _parse_script_json(script_source)
+    prepared_script = validate_and_normalize_script(raw_script)
+
+    config = Config(allow_missing=True)
+    config.ensure_directories()
+    configure_local_temp_env(temp_rel=config.paths.temp_dir)
+
+    resolver = LocalAssetResolver(
+        assets_library_dir=config.paths.assets_library_dir,
+        shared_assets_library_dir=config.paths.shared_assets_library_dir,
+    )
+    clean_name = FileExporter._sanitize_filename(
+        (output_filename or bundle_dir.name or script_source["path"].stem).strip()
+    )
+    out_path = Path(config.paths.output_dir) / f"{clean_name}_thumbnail.jpg"
+    return _render_episode_thumbnail(prepared_script, bundle_dir, resolver, out_path)
 
 
 def run_pipeline(
@@ -466,7 +529,11 @@ def run_pipeline(
         burn_subtitles=burn_subtitles,
     )
 
-    # Step 7: Export Video, Script, SRT, and YouTube Chapters
+    # Step 7: Render 1280x720 high-CTR YouTube thumbnail & export all episode deliverables
+    thumbnail_path = work_dir / "thumbnail.jpg"
+    _render_episode_thumbnail(script, bundle_dir, resolver, thumbnail_path)
+    print(f"[Step 7][THUMBNAIL] Generated 1280x720 YouTube cover: {thumbnail_path.name}")
+
     exporter = FileExporter()
     out_name = output_filename or (bundle_dir.name if bundle_dir != CONTENT_DIR else resolved_topic)
     result = exporter.export(
@@ -476,6 +543,7 @@ def run_pipeline(
         filename=out_name,
         srt_path=srt_path,
         chapters=chapters,
+        thumbnail_path=thumbnail_path,
     )
     print(f"[DONE] Total elapsed: {time.monotonic() - t0:.1f}s (video duration: {total_duration:.1f}s)")
     return result

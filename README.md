@@ -52,9 +52,15 @@ uv run generate.py --content "content/<your_bundle>" --output "<episode_name>"
 ```
 輸出檔案全部位於 `output/`：
 - `<episode_name>.mp4`（1080p 16:9 完整長片，內建 `libass` 精準雙色重點字幕）
+- `<episode_name>_thumbnail.jpg`（1280×720 高點擊率 YouTube 長片專屬封面，自動避開右下角片長區）
 - `<episode_name>.srt`（乾淨 YouTube CC 字幕檔）
 - `<episode_name>_chapters.txt`（可直接貼進 YouTube 說明欄的章節時間軸）
 - `<episode_name>_script.json`（標準化腳本備份）
+
+若只需單獨微調重產長片封面（零 TTS 額度、1 秒完成）：
+```powershell
+uv run generate.py --content "content/<your_bundle>" --output "<episode_name>" --thumbnail-only
+```
 
 > **關於 RTX 3070 `h264_nvenc` 硬體加速**：管線啟動時會自動偵測 `h264_nvenc`。若你的 NVIDIA 驅動低於 `570.0`（NVENC API 12.1 vs FFmpeg 13.0），管線會自動切換至高速多執行緒 `libx264`；只要日後更新 NVIDIA 驅動至 570 以上，就會自動無痛啟用 3070 硬體編碼。
 

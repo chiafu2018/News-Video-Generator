@@ -14,8 +14,10 @@ from src.export.youtube_uploader import (
     estimate_quota_units,
     main as youtube_upload_main,
     prepare_thumbnail_file,
+    resolve_episode_files,
 )
 from src.graphics.scenes import render_segment_preview_frame
+from src.graphics.thumbnail import render_youtube_thumbnail
 from src.production.audio_engine import get_audio_duration, normalize_wav_file, synthesize_sfx_wav
 from src.production.subtitle_renderer import SubtitleRenderer, strip_subtitle_markup
 from src.production.tts_generator import generate_dry_run_wav
@@ -191,3 +193,29 @@ def test_youtube_metadata_builder_and_review_gate(tmp_path: Path, monkeypatch):
     ready = prepare_thumbnail_file(big_png, tmp_path / "tmp")
     assert ready.exists()
     assert ready.stat().st_size <= 2 * 1024 * 1024
+
+    # High-CTR 1280x720 thumbnail renderer + auto-discovery + --video-id review gate
+    rendered_thumb = render_youtube_thumbnail(
+        spec={
+            "layout": "portrait_drama",
+            "badge": "20年首遲交",
+            "headline_top": "黃仁勳260次",
+            "headline_bottom": "「我不記得」",
+            "sub_pill": "台積電・0050撐得住？",
+            "accent": "red",
+            "channel_tag": "矽谷看台股",
+        },
+        image_path=big_png,
+        output_path=tmp_path / "ep01_thumbnail.jpg",
+    )
+    assert rendered_thumb.exists()
+    assert rendered_thumb.stat().st_size <= 2 * 1024 * 1024
+    with Image.open(rendered_thumb) as im:
+        assert im.size == (1280, 720)
+
+    resolved = resolve_episode_files(video=str(fake_mp4))
+    assert resolved["thumbnail"] == rendered_thumb
+
+    rc_thumb = youtube_upload_main(["--video-id", "FAKE_ID_123", "--thumbnail", str(rendered_thumb)])
+    assert rc_thumb == 0
+    assert called["auth"] is False

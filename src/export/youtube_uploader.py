@@ -61,12 +61,19 @@ def resolve_episode_files(
     script_path = parent / f"{stem}_script.json"
     chapters_path = parent / f"{stem}_chapters.txt"
     srt_path = parent / f"{stem}.srt"
+    thumb_path = None
+    for ext in (".jpg", ".jpeg", ".png"):
+        cand = parent / f"{stem}_thumbnail{ext}"
+        if cand.is_file():
+            thumb_path = cand
+            break
 
     return {
         "video": video_path,
         "script": script_path if script_path.is_file() else None,
         "chapters": chapters_path if chapters_path.is_file() else None,
         "srt": srt_path if srt_path.is_file() else None,
+        "thumbnail": thumb_path,
     }
 
 
@@ -458,6 +465,7 @@ def main(argv: List[str] | None = None) -> int:
     )
     parser.add_argument("--episode", type=str, help="Episode base name under output/, e.g. 2026-12-06_jensen_huang_nvidia_storm")
     parser.add_argument("--video", type=str, help="Explicit path to MP4 file")
+    parser.add_argument("--video-id", type=str, help="Attach a reviewed --thumbnail to an already-uploaded YouTube video ID")
     parser.add_argument("--title", type=str, help="Override YouTube video title (<=100 chars)")
     parser.add_argument("--description", type=str, help="Override YouTube description text")
     parser.add_argument("--description-file", type=str, help="Read YouTube description from a UTF-8 text file")
@@ -471,7 +479,8 @@ def main(argv: List[str] | None = None) -> int:
     )
     parser.add_argument("--publish-at", type=str, help="Optional RFC3339 scheduled publish time, e.g. 2026-12-07T12:00:00+08:00")
     parser.add_argument("--category", type=str, default=DEFAULT_CATEGORY_ID, help="YouTube categoryId (27=Education, 25=News)")
-    parser.add_argument("--thumbnail", type=str, help="Optional path to custom thumbnail PNG/JPG")
+    parser.add_argument("--thumbnail", type=str, help="Optional path to custom thumbnail PNG/JPG (auto-discovers <episode>_thumbnail.jpg)")
+    parser.add_argument("--no-thumbnail", action="store_true", help="Skip uploading auto-discovered custom thumbnail")
     parser.add_argument(
         "--upload-srt",
         action="store_true",
@@ -499,6 +508,32 @@ def main(argv: List[str] | None = None) -> int:
             print(f"[OK] Google YouTube OAuth 授權成功！憑證已儲存至：{Path(args.token_file).resolve()}")
             return 0
 
+        if args.video_id:
+            if not args.thumbnail:
+                raise YouTubeSetupError("使用 --video-id 模式時必須指定 --thumbnail <封面路徑>")
+            thumb_file = Path(args.thumbnail)
+            if not thumb_file.is_file():
+                raise YouTubeSetupError(f"找不到封面檔案：{thumb_file}")
+            print("=" * 68)
+            print("YouTube 封面更新預覽 (Thumbnail Review Preview)")
+            print("=" * 68)
+            print(f"目標影片 ID : {args.video_id}")
+            print(f"Studio 連結 : https://studio.youtube.com/video/{args.video_id}/edit")
+            print(f"自訂封面檔  : {thumb_file.resolve()} ({thumb_file.stat().st_size / 1024:.0f} KB)")
+            print("預估額度    : 50 / 10,000 免費日配額 (不消耗 AI Token)")
+            print("=" * 68)
+            if args.dry_run or not args.confirm_upload:
+                print("\n[REVIEW GATE] 目前為封面預覽模式，請審核封面無誤後再加上 --confirm-upload 上傳。")
+                return 0
+            youtube = get_authenticated_service(
+                client_secrets_path=Path(args.client_secrets),
+                token_path=Path(args.token_file),
+                include_captions_scope=False,
+            )
+            upload_thumbnail(youtube, args.video_id, thumb_file, temp_dir=temp_dir)
+            print(f"[OK] 封面已套用至影片 {args.video_id} (https://studio.youtube.com/video/{args.video_id}/edit)")
+            return 0
+
         files = resolve_episode_files(video=args.video, episode=args.episode)
         video_path = files["video"]
         assert video_path is not None
@@ -514,7 +549,12 @@ def main(argv: List[str] | None = None) -> int:
             else None
         )
         srt_path = files["srt"] if args.upload_srt else None
-        thumbnail_path = Path(args.thumbnail) if args.thumbnail else None
+        if args.no_thumbnail:
+            thumbnail_path = None
+        elif args.thumbnail:
+            thumbnail_path = Path(args.thumbnail)
+        else:
+            thumbnail_path = files.get("thumbnail")
 
         desc_override = args.description
         if args.description_file:
