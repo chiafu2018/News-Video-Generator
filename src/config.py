@@ -43,20 +43,35 @@ class VideoConfig:
     crf: int = 20
 
 
+DEFAULT_B2_VOICE_DESIGN_PROMPT = (
+    "A charismatic, energetic 29-year-old Taiwanese male tech and finance YouTuber from Taipei. "
+    "Bright, expressive mid-range voice with lively pitch variation and natural excitement, "
+    "speaking briskly like enthusiastically sharing a huge Silicon Valley scoop with friends. "
+    "Authentic Taiwanese Mandarin accent, engaging and sharp, never stiff or monotone."
+)
+
+
 @dataclass
 class AudioConfig:
-    google_tts_model: str = "gemini-3.1-flash-tts-preview"
-    google_tts_language_code: str = "cmn-tw"
-    google_tts_voice_name: str = "Achird"
-    google_tts_style_prompt: str = (
-        "Deliver this narration in a confident, clear, fast-paced financial explainer style."
-    )
-    google_tts_speed_hint: str = "Speak 1.1 faster than usual"
-    tts_request_delay_seconds: float = 30.0
-    background_music_volume: float = 0.14
+    google_tts_model: str = "gemini-3.8-flash-tts"
+    google_tts_language_code: str = "zh-TW"
+    google_tts_voice_name: str = "Alnilam"
+    google_tts_voice_design_enabled: bool = True
+    google_tts_voice_design_gender: str = "male"
+    google_tts_voice_design_display_name: str = "Energetic Taiwan Tech Male"
+    google_tts_voice_design_prompt: str = DEFAULT_B2_VOICE_DESIGN_PROMPT
+    google_tts_voice_id: str = ""
+    # Empty string = B2-A (clean natural energy, zero over-acting).
+    # Optional B2-B warmer chatty feel: "lightly upbeat, natural conversational"
+    google_tts_style_prompt: str = ""
+    google_tts_speed_hint: str = ""
+    narration_tempo: float = 1.08
+    tts_request_delay_seconds: float = 12.0
+    background_music_volume: float = 0.045
+    bgm_ducking_enabled: bool = True
     chapter_pause_seconds: float = 0.45
     segment_padding_seconds: float = 0.22
-    sfx_volume: float = 0.25
+    sfx_volume: float = 0.18
 
 
 def _clean_str(value: Any, default: str = "") -> str:
@@ -64,6 +79,26 @@ def _clean_str(value: Any, default: str = "") -> str:
         return default
     normalized = str(value).strip()
     return normalized or default
+
+
+def _optional_str(value: Any, default: str = "") -> str:
+    if value is None:
+        return default
+    return str(value).strip()
+
+
+def _bool(value: Any, default: bool) -> bool:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered in {"true", "1", "yes", "on"}:
+            return True
+        if lowered in {"false", "0", "no", "off"}:
+            return False
+    return bool(value)
 
 
 def _section(data: dict[str, Any], name: str) -> dict[str, Any]:
@@ -175,13 +210,39 @@ class Config:
                 audio_data.get("google_tts_voice_name"),
                 AudioConfig.google_tts_voice_name,
             ),
-            google_tts_style_prompt=_clean_str(
+            google_tts_voice_design_enabled=_bool(
+                audio_data.get("google_tts_voice_design_enabled"),
+                AudioConfig.google_tts_voice_design_enabled,
+            ),
+            google_tts_voice_design_gender=_clean_str(
+                audio_data.get("google_tts_voice_design_gender"),
+                AudioConfig.google_tts_voice_design_gender,
+            ),
+            google_tts_voice_design_display_name=_clean_str(
+                audio_data.get("google_tts_voice_design_display_name"),
+                AudioConfig.google_tts_voice_design_display_name,
+            ),
+            google_tts_voice_design_prompt=_optional_str(
+                audio_data.get("google_tts_voice_design_prompt"),
+                AudioConfig.google_tts_voice_design_prompt,
+            ),
+            google_tts_voice_id=_optional_str(
+                audio_data.get("google_tts_voice_id"),
+                AudioConfig.google_tts_voice_id,
+            ),
+            google_tts_style_prompt=_optional_str(
                 audio_data.get("google_tts_style_prompt"),
                 AudioConfig.google_tts_style_prompt,
             ),
-            google_tts_speed_hint=_clean_str(
+            google_tts_speed_hint=_optional_str(
                 audio_data.get("google_tts_speed_hint"),
                 AudioConfig.google_tts_speed_hint,
+            ),
+            narration_tempo=float(
+                _number(
+                    audio_data.get("narration_tempo"),
+                    AudioConfig.narration_tempo,
+                )
             ),
             tts_request_delay_seconds=float(
                 _number(
@@ -194,6 +255,10 @@ class Config:
                     audio_data.get("background_music_volume"),
                     AudioConfig.background_music_volume,
                 )
+            ),
+            bgm_ducking_enabled=_bool(
+                audio_data.get("bgm_ducking_enabled"),
+                AudioConfig.bgm_ducking_enabled,
             ),
             chapter_pause_seconds=float(
                 _number(

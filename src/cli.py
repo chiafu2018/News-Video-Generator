@@ -339,12 +339,16 @@ def run_pipeline(
             raw_wav = audio_dir / f"{s['id']}.wav"
             norm_wav = norm_audio_dir / f"{s['id']}.wav"
             if not norm_wav.exists():
-                normalize_wav_file(raw_wav, norm_wav)
+                normalize_wav_file(raw_wav, norm_wav, tempo=config.audio.narration_tempo)
             audio_map[s["id"]] = raw_wav
             norm_audio_map[s["id"]] = norm_wav
     else:
         print(f"[Step 2][AUDIO] Generating {len(tts_segments)} narration tracks ({tts_reason})")
-        tts_client = None if dry_run else TTSGenerator(config.audio, config.api)
+        tts_client = (
+            None
+            if dry_run
+            else TTSGenerator(config.audio, config.api, cache_dir=config.paths.work_dir)
+        )
 
         for idx, s in enumerate(tts_segments, start=1):
             seg_id = s["id"]
@@ -361,7 +365,7 @@ def run_pipeline(
                 tts_client.generate(s["narration"], str(raw_wav), style_override=s.get("tts_style"))
                 print(f"  [{idx}/{len(tts_segments)}] Generated TTS {raw_wav.name}")
 
-            normalize_wav_file(raw_wav, norm_wav)
+            normalize_wav_file(raw_wav, norm_wav, tempo=config.audio.narration_tempo)
             audio_map[seg_id] = raw_wav
             norm_audio_map[seg_id] = norm_wav
 
@@ -392,7 +396,12 @@ def run_pipeline(
         raw_wav = audio_map.get(seg_id)
         norm_wav = norm_audio_map.get(seg_id)
 
-        if raw_wav is not None:
+        if norm_wav is not None:
+            speech_dur = get_audio_duration(norm_wav)
+            pad = config.audio.chapter_pause_seconds if vtype == "chapter_card" else config.audio.segment_padding_seconds
+            seg_duration = max(float(seg.get("duration") or 0.0), speech_dur + pad)
+            audio_start = current_time + (0.25 if vtype == "chapter_card" else 0.05)
+        elif raw_wav is not None:
             speech_dur = get_audio_duration(raw_wav)
             pad = config.audio.chapter_pause_seconds if vtype == "chapter_card" else config.audio.segment_padding_seconds
             seg_duration = max(float(seg.get("duration") or 0.0), speech_dur + pad)
@@ -514,6 +523,7 @@ def run_pipeline(
         music_dirs=[config.paths.music_dir, config.paths.shared_music_dir],
         bgm_volume=config.audio.background_music_volume,
         sfx_volume=config.audio.sfx_volume,
+        bgm_ducking=config.audio.bgm_ducking_enabled,
     )
 
     # Step 6: Final Fast Assembly (Concat Clips + Master Audio + libass Subtitles)

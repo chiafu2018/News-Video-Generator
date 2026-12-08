@@ -32,13 +32,15 @@ Use this skill whenever the user wants to create a **5–8 minute 16:9 horizonta
      - **Optional reusable portraits** from `assets_library/people/` (even 9:16 vertical portraits fit cleanly without cropping via `portrait_split`).
      - **Programmatic 16:9 motion graphics** (`chapter_card`, `newspaper_highlight`, `timeline`, `data_chart`, `causal_flow`, `scenario_matrix`) for **60–75%** of segments (zero image quota!).
 
-3. **Shorts-Grade Energetic Pacing — NEVER Slow Down to Pad Duration (Mandatory)**:
-   - Never intentionally slow down narration speed (e.g., 1.0x "calm" drawl) to hit a target runtime. Shorter, tighter, high-retention videos always beat padded slow ones.
-   - Always keep `config.yaml` audio settings aligned with Shorts' crisp explainer energy (~6.0–6.5 Traditional Chinese chars/sec):
-     - `google_tts_style_prompt: "Deliver this narration in a confident, clear, fast-paced financial explainer style."`
-     - `google_tts_speed_hint: "Speak 1.1 faster than usual"`
+3. **Natural Non-AI Taiwanese Voice (`gemini-3.8-flash-tts` Voice Design `B2-A`), Studio `1.08x` Pacing & Ducked Low BGM (Mandatory)**:
+   - Never intentionally slow down narration to pad duration, and **NEVER** use legacy `gemini-3.1-flash-tts-preview` with robotic `"financial explainer style"` / `"Speak 1.1 faster than usual"` text hints (which introduce AI announcer stiffness and metallic cadence).
+   - Standard voice & audio pipeline (`example_config.yaml` / `config.py`):
+     - `google_tts_model: "gemini-3.8-flash-tts"` via the modern Interactions API (`client.interactions.create`, `v1beta`).
+     - `google_tts_voice_design_enabled: true` (`language_code: "zh-TW"`, `gender: "male"`, **B2-A preset**: energetic 29-year-old Taipei tech & finance YouTuber; auto-provisioned & cached per key in `work/voice_design_cache.json`). `TTSGenerator` sticks to **one healthy primary key per episode** so vocal timbre stays 100% identical from 0:00 to the end, falling back cleanly on quota/429.
+     - `google_tts_style_prompt: ""` (**B2-A default** — natural spirited energy, zero over-acting; optional **B2-B** warmer chatty alternative: `"lightly upbeat, natural conversational"`).
+     - `narration_tempo: 1.08` — pitch-preserving FFmpeg `atempo=1.08` applied during normalization (crisp ~5.7–6.0 chars/sec YouTube rhythm with zero AI speedup warble; clip lengths & 1:1 subtitles measure `norm_wav` for millisecond-exact sync).
+     - **Low-Volume Ducked BGM**: `background_music_volume: 0.045` (~24 dB below speech) + `bgm_ducking_enabled: true` (FFmpeg `sidechaincompress` automatically ducks BGM whenever narration speaks and lets it softly breathe during chapter transitions), `sfx_volume: 0.18`.
      - `segment_padding_seconds: 0.22`, `chapter_pause_seconds: 0.45`, silent `chapter_card` duration `2.2–3.2s`.
-   - `TTSGenerator` uses multi-key round-robin failover (`google_gemini_key_1..N`) and explicitly sets `http_options=types.HttpOptions(api_version="v1beta")` so `google-genai >= 3.x` works reliably with `gemini-3.1-flash-tts-preview` and `speechConfig`.
 
 4. **Jitter-Free 30fps Visual Rendering Standard (Built Into `video_engine.py`)**:
    - `image_ken_burns` MUST use **4x (8K, `7680×4320`) Lanczos supersampling** before FFmpeg `zoompan` so sub-pixel positioning eliminates integer-pixel micro-jitter.

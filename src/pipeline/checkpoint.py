@@ -37,8 +37,12 @@ def build_run_identity(topic: str, config: Any, dry_run: bool = False) -> dict[s
             "model": config.audio.google_tts_model,
             "language_code": config.audio.google_tts_language_code,
             "voice_name": config.audio.google_tts_voice_name,
+            "voice_design_enabled": config.audio.google_tts_voice_design_enabled,
+            "voice_design_prompt": config.audio.google_tts_voice_design_prompt,
+            "voice_id": config.audio.google_tts_voice_id,
             "style_prompt": config.audio.google_tts_style_prompt,
             "speed_hint": config.audio.google_tts_speed_hint,
+            "narration_tempo": config.audio.narration_tempo,
         },
         "video": {
             "fps": config.video.fps,

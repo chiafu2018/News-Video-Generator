@@ -18,7 +18,12 @@ from src.export.youtube_uploader import (
 )
 from src.graphics.scenes import render_segment_preview_frame
 from src.graphics.thumbnail import render_youtube_thumbnail
-from src.production.audio_engine import get_audio_duration, normalize_wav_file, synthesize_sfx_wav
+from src.production.audio_engine import (
+    build_master_audio,
+    get_audio_duration,
+    normalize_wav_file,
+    synthesize_sfx_wav,
+)
 from src.production.subtitle_renderer import SubtitleRenderer, strip_subtitle_markup
 from src.production.tts_generator import generate_dry_run_wav
 from src.runtime import configure_local_temp_env
@@ -115,10 +120,15 @@ def test_subtitle_renderer_writes_clean_srt_and_styled_ass(tmp_path: Path):
     assert "WrapStyle: 0" in ass_text
 
 
-def test_default_audio_pace_matches_shorts_fast_energy():
+def test_default_audio_config_uses_gemini_38_b2a_and_ducked_bgm():
     cfg = Config(allow_missing=True)
-    assert "1.1 faster" in cfg.audio.google_tts_speed_hint
-    assert "fast-paced" in cfg.audio.google_tts_style_prompt
+    assert cfg.audio.google_tts_model == "gemini-3.8-flash-tts"
+    assert cfg.audio.google_tts_language_code == "zh-TW"
+    assert cfg.audio.google_tts_voice_design_enabled is True
+    assert cfg.audio.google_tts_style_prompt == ""
+    assert cfg.audio.narration_tempo == pytest.approx(1.08)
+    assert cfg.audio.background_music_volume <= 0.06
+    assert cfg.audio.bgm_ducking_enabled is True
 
 
 def test_programmatic_scene_renderers_produce_1080p_frames(tmp_path: Path):
@@ -144,6 +154,35 @@ def test_audio_sfx_and_normalization(tmp_path: Path):
     norm = tmp_path / "chime_norm.wav"
     normalize_wav_file(chime, norm)
     assert norm.exists() and norm.stat().st_size > 0
+
+    fast = tmp_path / "chime_fast.wav"
+    normalize_wav_file(chime, fast, tempo=1.25)
+    assert get_audio_duration(fast) < get_audio_duration(chime) * 0.9
+
+    bgm_dir = tmp_path / "music"
+    bgm_dir.mkdir()
+    synthesize_sfx_wav("chime", bgm_dir / "music.wav")
+    master = tmp_path / "master.m4a"
+    build_master_audio(
+        timeline_entries=[
+            {
+                "id": "001",
+                "start_time": 0.0,
+                "duration": 2.0,
+                "audio_start": 0.05,
+                "normalized_audio_path": str(norm),
+                "sfx": "chime",
+            }
+        ],
+        total_duration=2.0,
+        output_path=master,
+        sfx_dir=tmp_path / "sfx",
+        music_dirs=[bgm_dir],
+        bgm_volume=0.045,
+        sfx_volume=0.18,
+        bgm_ducking=True,
+    )
+    assert master.exists() and master.stat().st_size > 0
 
     dry = tmp_path / "dry.wav"
     generate_dry_run_wav("這是一段用來測試長度的繁體中文旁白示範文字", dry)

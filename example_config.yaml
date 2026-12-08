@@ -32,13 +32,26 @@ video:
   crf: 20
 
 audio:
-  google_tts_model: "gemini-3.1-flash-tts-preview"
-  google_tts_language_code: "cmn-tw"
-  google_tts_voice_name: "Achird"
-  google_tts_style_prompt: "Deliver this narration in a confident, clear, fast-paced financial explainer style."
-  google_tts_speed_hint: "Speak 1.1 faster than usual"
-  tts_request_delay_seconds: 30.0
-  background_music_volume: 0.14
+  google_tts_model: "gemini-3.8-flash-tts"
+  google_tts_language_code: "zh-TW"
+  # Fallback prebuilt voice when voice design is disabled
+  google_tts_voice_name: "Alnilam"
+  # Native Taiwanese YouTuber Voice Design (B2-A preset: natural, energetic, zero over-acting)
+  google_tts_voice_design_enabled: true
+  google_tts_voice_design_gender: "male"
+  google_tts_voice_design_display_name: "Energetic Taiwan Tech Male"
+  google_tts_voice_design_prompt: "A charismatic, energetic 29-year-old Taiwanese male tech and finance YouTuber from Taipei. Bright, expressive mid-range voice with lively pitch variation and natural excitement, speaking briskly like enthusiastically sharing a huge Silicon Valley scoop with friends. Authentic Taiwanese Mandarin accent, engaging and sharp, never stiff or monotone."
+  google_tts_voice_id: ""
+  # B2-A (default): leave empty "" for natural zero-theatrical energy
+  # B2-B (optional warmer chatty tone): set to "lightly upbeat, natural conversational"
+  google_tts_style_prompt: ""
+  google_tts_speed_hint: ""
+  # Pitch-preserving studio tempo adjustment via FFmpeg atempo (1.08 = crisp natural pacing without AI warble)
+  narration_tempo: 1.08
+  tts_request_delay_seconds: 12.0
+  # Documentary BGM level (~24 dB below speech) + automatic sidechain ducking while speaking
+  background_music_volume: 0.045
+  bgm_ducking_enabled: true
   chapter_pause_seconds: 0.45
   segment_padding_seconds: 0.22
-  sfx_volume: 0.25
+  sfx_volume: 0.18
