@@ -14,7 +14,10 @@ description: >-
 
 # 16:9 Long-Form Financial Documentary Workflow (Agent + Python Hybrid)
 
-Use this skill whenever the user wants to create a **5–8 minute 16:9 horizontal financial documentary** (`#1 人物風暴深度拆解` or `#3 如果…極端情境沙盤推演`) in `News-Video-Generator`. All rules below are designed so **any machine** reproduces the exact same broadcast-grade speed, smoothness, and visual consistency.
+- **Channel Identity**: **矽谷看台股** (`SILICON TO TW`)
+- **Official Slogan**: **「不跟風、不猜盤——從矽谷看懂影響你荷包的底層邏輯。」**
+
+Use this skill whenever the user wants to create a **5–8 minute 16:9 horizontal financial documentary** (`#1 人物風暴深度拆解` or `#3 如果…極端情境沙盤推演`) in `News-Video-Generator`. All rules below are designed so **any machine** reproduces the exact same broadcast-grade speed, smoothness, editorial punch, and visual consistency.
 
 ---
 
@@ -57,15 +60,24 @@ Use this skill whenever the user wants to create a **5–8 minute 16:9 horizonta
      - `!!重挫、風險或警訊!!` -> vibrant coral-red (`#FF6B6B`)
    - **Fast Subtitle-Only Iteration**: `cli.py` excludes `subtitles` from per-clip video fingerprints, so editing `subtitles` reuses 100% of cached TTS WAVs and 100% of cached 1080p clips (re-burns ASS + exports SRT in ~20–30s with zero TTS cost!).
 
-6. **Editorial Fact-Check & "Goldilocks Depth" Standard (Mandatory)**:
+6. **Editorial Fact-Check, Independent Cross-Model Verification, Macroeconomics & Decisive Delivery (Mandatory)**:
    - **100% Verified Facts, Zero Fabrication**: Cross-check at least 2–3 credible sources via `search_web` before Stage 1. Explicitly tag verification status (`✅ 已證實新聞` / `⚠️ 市場傳聞` / `🧪 情境沙盤推演`). Never invent numbers or present hypothetical estimates as verified facts.
-   - **Right Depth for General YouTube Audiences ("不能太膚淺，也不能太深入")**: Anchor arguments with real verified numbers and financial logic, but translate accounting/technical jargon into plain, direct Taiwanese Mandarin. Avoid excessive dramatic adjectives (`史詩級`, `驚天動地`, `慘烈無比`); let concrete facts, numbers, and clean causal chains carry the punch.
+   - **Independent Cross-Check Audit Gate (#3 — Mandatory Before Stage 2)**: After drafting the script and data specs, ALWAYS launch an **independent adversarial Fact-Check Subagent** (separate `research` subagent context — using a different model when available — with fresh `search_web` verification) to audit every single number, date, earnings figure, upcoming catalyst date, and macroeconomic causal chain. Resolve every flagged error or weak claim before generating TTS/images.
+   - **BLUF / Conclusion Up Front (#6 — First 30–45s)**: NEVER hide the main takeaway until minute 5. Within `0:15–0:45` right after the opening conflict hook, explicitly state the episode's **decisive core thesis** (`先講結論：...`) so impatient viewers get immediate high-value payoff and stay for the proof, macro logic, and catalyst calendar.
+   - **1 Verified Macro Economics Principle Per Episode (#2)**: Embed one crisp 30–45s plain-language macro/financial mechanism (visualized via `causal_flow` or `data_chart`) to give every news video evergreen educational value. Double-check textbook accuracy — e.g., rate-hike transmission: `利率升高 → 企業擴張與民間房貸／借貸變貴（信用緊縮） → 企業縮手、消費降溫 → 物價漲勢趨緩（通膨下降） → 招募凍結／失業率上升` (and higher rates increase *government interest burden* rather than immediately cutting government borrowing).
+   - **Mandatory Upcoming Catalyst Calendar (#4)**: Every episode MUST include a forward-looking `timeline` scene (**📅 接下來必盯大事行事曆**) listing verified known upcoming dates over the next 1–4 weeks (e.g., FOMC rate decision, CPI/PCE release, NVIDIA/TSMC/Big-Tech earnings, major AI model releases, ex-dividend/investor calls) and telling viewers exactly what to watch.
+   - **Decisive Voice, Zero Spoken Disclaimer, Strong Comment CTA (#5)**:
+     - Take a **clear, decisive editorial stance** on industry trends, financial structure, risk hierarchy, and historical benchmarks. NEVER hedge with wishy-washy phrasing (`有人看多也有人看空`, `你覺得呢？`).
+     - **Compliance Red Line**: Be bold on macro/industry/risk logic, but NEVER give explicit buy/sell trade calls or price targets.
+     - **No Spoken Disclaimer**: Keep the financial disclaimer strictly in the YouTube text description (`說明欄`) — never waste closing narration reciting it.
+     - **Direct Closing CTA**: State your verdict clearly and explicitly prompt viewers: **`把你的想法打在留言區！`**
+   - **Right Depth ("不能太膚淺，也不能太深入")**: Anchor arguments with verified numbers, translate jargon into plain Taiwanese Mandarin, avoid bloated adjectives (`史詩級`, `驚天動地`), and **do NOT add a looping corner animal VTuber** (preserve the clean *Economist* / *Johnny Harris* editorial aesthetic).
 
 7. **Output Naming Convention (`<topic_slug>`) & Two-Stage Confirmation (Mandatory)**:
    - **Topic-Slug Naming (`<topic_slug>`)**: In all `--output <topic_slug>` commands and exported files (`output/<topic_slug>.mp4`, `output/<topic_slug>_script.json`, `output/<topic_slug>_thumbnail.jpg`, `output/<topic_slug>_youtube_upload.json`), `<topic_slug>` MUST be a **concise, descriptive snake_case topic identifier** (e.g., `tsmc_arizona_100b`, `fed_rate_cut_impact`, `2026-12-06_jensen_huang_nvidia_storm`), **NEVER** a bare timestamp (such as `20261208_223000`).
-   - **Stage 1 (Standard OR Viral-Short Reverse-Upgrade Entry)**:
-     - *Standard entry*: Research & fact-check -> design 5-Act structure -> present verified data, title options, full segment visual table (limiting new `image_ken_burns` illustrations to 5–8), and English prompts -> **STOP and wait for user approval**.
-     - *Viral Short → Long-Form Upgrade Entry (`爆款 Short 反向升級成長片`)*: When the user supplies a strong-performing standalone Short script at `D:\Invest-Shorts-Generator\output\<short_bundle>_script.json`, directly read that Short's core thesis, verified facts, and key person/character setup as the Stage 1 seed, then expand it into a 5–8 minute 16:9 documentary by adding full historical context, bull-vs-bear / counter-arguments, Taiwan impact chains, and programmatic dynamic data charts (`data_chart`, `timeline`, `causal_flow`, `scenario_matrix`) before presenting the Stage 1 outline for approval.
+   - **Stage 1 (Standard OR Viral-Short Reverse-Upgrade Entry + Independent Fact-Audit)**:
+     - *Standard entry*: Research & fact-check -> design BLUF 5-Act structure (including 1 macro principle + upcoming catalyst calendar + decisive verdict) -> run the **independent cross-check `research` subagent** to verify every fact, date, and macro chain -> present verified data, audit result, title options, full segment visual table (limiting new `image_ken_burns` illustrations to 5–8), and English prompts -> **STOP and wait for user approval**.
+     - *Viral Short → Long-Form Upgrade Entry (`爆款 Short 反向升級成長片`)*: When the user supplies a strong-performing standalone Short script at `D:\Invest-Shorts-Generator\output\<short_bundle>_script.json`, directly read that Short's core thesis, verified facts, and key person/character setup as the Stage 1 seed, then expand it into a 5–8 minute 16:9 documentary by adding BLUF opening, full historical context, 1 verified macro principle, upcoming catalyst calendar, bull-vs-bear evidence, and programmatic dynamic data charts (`data_chart`, `timeline`, `causal_flow`, `scenario_matrix`), pass it through the independent fact-check subagent, and present Stage 1 for approval.
    - **Stage 2**: Only AFTER approval -> generate custom 16:9 illustrations (single-shot, move to workspace, delete external copies) -> write `content/<bundle>/metadata.json` with **1:1 verbatim `subtitles`** and `"thumbnail"` spec -> run `--preview-storyboard` and visually inspect `work/storyboard_<bundle>.png` -> execute `generate.py --content "content/<bundle>" --output "<topic_slug>"`.
 
 ---
@@ -123,15 +135,15 @@ To reproduce identical visual quality and speed on any new computer:
 ## Episode Structures & Visual Scene Types Reference
 
 ### Format A (Primary): `#1 人物風暴深度拆解` (5.5–7 min, 22–26 segments)
-- **Opening Hook (0:00–0:50)**: Dramatic contrast illustration (`image_ken_burns`) + `newspaper_highlight` + `portrait_split` raising 3 personal questions.
+- **Opening Hook + BLUF Verdict (0:00–0:45)**: Dramatic contrast illustration (`image_ken_burns`) + `newspaper_highlight` -> **state the decisive core thesis upfront** (`先講結論：...`) + channel slogan (`不跟風、不猜盤——從矽谷看懂影響你荷包的底層邏輯`).
 - **Act 1 · 事件時間軸還原**: `chapter_card` -> `timeline` -> `image_ken_burns` / `data_chart` / `newspaper_highlight`.
-- **Act 2 · 背後商業與權力邏輯**: `chapter_card` -> `newspaper_highlight` -> `causal_flow` -> `portrait_split` / `image_ken_burns`.
+- **Act 2 · 背後商業權力與底層總經邏輯**: `chapter_card` -> `newspaper_highlight` -> `causal_flow` (incorporating 1 verified macro/financial principle) -> `portrait_split` / `image_ken_burns`.
 - **Act 3 · 產業基本面驗證**: `chapter_card` -> `portrait_split` -> `data_chart`.
 - **Act 4 · 台灣視角三部曲**: `chapter_card` -> Stocks/Supply Chain, Livelihood/Rates/FX, Silicon Shield/Geopolitics.
-- **Act 5 · 未來關鍵指標與三劇本推演**: `chapter_card` -> `scenario_matrix` -> closing `image_ken_burns` with natural disclaimer (`以上純屬個人資訊整理與觀點分享，非投資建議`) + debate CTA.
+- **Act 5 · 未來必盯大事行事曆與果決結論**: `chapter_card` -> **Upcoming Catalyst Calendar (`timeline`: verified known dates in next 1–4 weeks)** -> `scenario_matrix` -> closing `image_ken_burns` with decisive final verdict + direct comment CTA (`把你的想法打在留言區！`; disclaimer goes in YouTube description only, NOT spoken).
 
 ### Format B (Evergreen): `#3 「如果…」極端情境沙盤推演` (5.5–7 min, 20–24 segments)
-- Clearly labeled `format: "what_if_scenario"` (`🧪 情境沙盤推演`), built around a chronological domino simulation (`Day 1–30` -> `Day 30–180` -> `Day 180–365`) anchored strictly in verified real-world data and historical crash benchmarks, closing with a 3-scenario `scenario_matrix` and 3 actionable self-check indicators.
+- Clearly labeled `format: "what_if_scenario"` (`🧪 情境沙盤推演`), opens with BLUF thesis in the first 45s, walks through a chronological domino simulation (`Day 1–30` -> `Day 30–180` -> `Day 180–365`) anchored in verified data, 1 macro transmission chain (`causal_flow`), and historical crash benchmarks, and closes with a **Catalyst Calendar (`timeline`)**, 3-scenario `scenario_matrix`, decisive verdict, and direct `把你的想法打在留言區！` CTA (no spoken disclaimer).
 
 ### All 8 Built-In 16:9 Scene Types (Bottom 14.5% Reserved Clean for Subtitles)
 
@@ -159,7 +171,7 @@ To reproduce identical visual quality and speed on any new computer:
   1. Craft **maximum-CTR, maximum-reach, 100%-factual** YouTube metadata (zero fabricated numbers!):
      - **Thumbnail**: 1280×720 `output/<topic_slug>_thumbnail.jpg` (auto-discovered by `upload_youtube.py`; only +50 free quota units).
      - **Title** (`<= 40` Chinese characters so mobile never truncates the hook): strong curiosity gap + real concrete number from the script + direct personal stake (`台積電` / `0050` / `台股` / `房價` / major ticker). Always offer 1 primary title + 1 alternative.
-     - **Description**: first 2 lines packed with high-intent search keywords above the "Show more" fold -> 4 concise bullet takeaways -> exact verified `📌 章節時間軸` starting at `00:00` (from `output/<topic_slug>_chapters.txt`) -> 1 comment-driving debate question -> financial disclaimer -> 5–7 focused `#hashtags`.
+     - **Description**: first 2 lines packed with high-intent search keywords + official channel slogan (`不跟風、不猜盤——從矽谷看懂影響你荷包的底層邏輯。`) above the "Show more" fold -> 4 concise bullet takeaways -> exact verified `📌 章節時間軸` starting at `00:00` (from `output/<topic_slug>_chapters.txt`) -> direct comment CTA (`把你的想法打在留言區！`) -> **financial disclaimer (text description only, never spoken)** -> 5–7 focused `#hashtags`.
      - **Tags** (15–20 high-volume Taiwan + US finance keywords within YouTube's 480-char total budget).
   2. Present the clickable local `.mp4` link, the generated `_thumbnail.jpg` link, plus the full proposed title, description, tags, privacy setting, and quota estimate (`1,650 / 10,000` free daily units with thumbnail, zero AI tokens).
   3. Explicitly ask the user to review the video & thumbnail and confirm (`審片與封面確認後是否上傳？`).
