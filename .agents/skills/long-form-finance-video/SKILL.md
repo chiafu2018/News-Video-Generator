@@ -61,9 +61,33 @@ Use this skill whenever the user wants to create a **5–8 minute 16:9 horizonta
    - **100% Verified Facts, Zero Fabrication**: Cross-check at least 2–3 credible sources via `search_web` before Stage 1. Explicitly tag verification status (`✅ 已證實新聞` / `⚠️ 市場傳聞` / `🧪 情境沙盤推演`). Never invent numbers or present hypothetical estimates as verified facts.
    - **Right Depth for General YouTube Audiences ("不能太膚淺，也不能太深入")**: Anchor arguments with real verified numbers and financial logic, but translate accounting/technical jargon into plain, direct Taiwanese Mandarin. Avoid excessive dramatic adjectives (`史詩級`, `驚天動地`, `慘烈無比`); let concrete facts, numbers, and clean causal chains carry the punch.
 
-7. **Two-Stage Confirmation (Mandatory)**:
-   - **Stage 1**: Research & fact-check -> design 5-Act structure -> present verified data, title options, full segment visual table (limiting new `image_ken_burns` illustrations to 5–8), and English prompts -> **STOP and wait for user approval**.
-   - **Stage 2**: Only AFTER approval -> generate custom 16:9 illustrations (single-shot, move to workspace, delete external copies) -> write `content/<bundle>/metadata.json` with **1:1 verbatim `subtitles`** -> run `--preview-storyboard` and visually inspect `work/storyboard_<bundle>.png` -> execute `generate.py`.
+7. **Output Naming Convention (`<topic_slug>`) & Two-Stage Confirmation (Mandatory)**:
+   - **Topic-Slug Naming (`<topic_slug>`)**: In all `--output <topic_slug>` commands and exported files (`output/<topic_slug>.mp4`, `output/<topic_slug>_script.json`, `output/<topic_slug>_thumbnail.jpg`, `output/<topic_slug>_youtube_upload.json`), `<topic_slug>` MUST be a **concise, descriptive snake_case topic identifier** (e.g., `tsmc_arizona_100b`, `fed_rate_cut_impact`, `2026-12-06_jensen_huang_nvidia_storm`), **NEVER** a bare timestamp (such as `20261208_223000`).
+   - **Stage 1 (Standard OR Viral-Short Reverse-Upgrade Entry)**:
+     - *Standard entry*: Research & fact-check -> design 5-Act structure -> present verified data, title options, full segment visual table (limiting new `image_ken_burns` illustrations to 5–8), and English prompts -> **STOP and wait for user approval**.
+     - *Viral Short → Long-Form Upgrade Entry (`爆款 Short 反向升級成長片`)*: When the user supplies a strong-performing standalone Short script at `D:\Invest-Shorts-Generator\output\<short_bundle>_script.json`, directly read that Short's core thesis, verified facts, and key person/character setup as the Stage 1 seed, then expand it into a 5–8 minute 16:9 documentary by adding full historical context, bull-vs-bear / counter-arguments, Taiwan impact chains, and programmatic dynamic data charts (`data_chart`, `timeline`, `causal_flow`, `scenario_matrix`) before presenting the Stage 1 outline for approval.
+   - **Stage 2**: Only AFTER approval -> generate custom 16:9 illustrations (single-shot, move to workspace, delete external copies) -> write `content/<bundle>/metadata.json` with **1:1 verbatim `subtitles`** and `"thumbnail"` spec -> run `--preview-storyboard` and visually inspect `work/storyboard_<bundle>.png` -> execute `generate.py --content "content/<bundle>" --output "<topic_slug>"`.
+
+---
+
+## Cross-Repo Long-Form ↔ Shorts Synergy (`D:\Invest-Shorts-Generator`)
+
+Designed to support a flexible **"2 Long-Form + 5 Shorts per week"** cadence between `D:\News-Video-Generator` (16:9 documentaries) and `D:\Invest-Shorts-Generator` (9:16 Shorts):
+
+1. **Bidirectional Asset Archiving (Image Quota Saver)**:
+   - `D:\Invest-Shorts-Generator` has `shared_assets_library_dir: "D:/News-Video-Generator/assets_library"` enabled.
+   - After finishing each long-form episode, copy/archive **1–3 cleanest, highest-reuse** *The Economist / WSJ* gouache-and-oil hero illustrations into `assets_library/` (and reusable person portraits into `assets_library/people/`). Both repositories share assets bidirectionally to save Google AI Pro image quota and keep channel-wide visual branding consistent.
+
+2. **Post-Long-Form Exit Handoff (`導流 Shorts 交接摘要` for `Invest-Shorts-Generator` Mode 4)**:
+   - After every long-form episode finishes rendering and YouTube upload (producing `output/<topic_slug>_script.json` and `output/<topic_slug>_youtube_upload.json`), ALWAYS append a ready-to-paste **「導流 Shorts 交接摘要（直接貼給 `Invest-Shorts-Generator` Mode 4）」** block at the bottom of the final closing report using this exact structure:
+     ```markdown
+     ### 導流 Shorts 交接摘要（貼給 Invest-Shorts-Generator Mode 4）
+     - 長片腳本路徑：`D:\News-Video-Generator\output\<topic_slug>_script.json`
+     - 長片 YouTube `video_id`：`<video_id>`（未上傳則標註「待審片上傳」）
+     - 建議拆出 2 支不爆雷導流 Shorts（留懸念導回長片）：
+       1. **Angle A（同日上架｜衝突／人物／震撼數據鉤子）**：<切角核心衝突與懸念，點出關鍵數字但不說破最終結論>
+       2. **Angle B（+2 天排程二次拉抬｜台灣荷包／供應鏈／投資盲點）**：<從 0050／台廠毛利／房市／匯率等台灣切身痛點切入，二次拉抬長片長尾流量>
+     ```
 
 ---
 
@@ -76,8 +100,8 @@ To reproduce identical visual quality and speed on any new computer:
      - Headings/Newspaper Serif: `NotoSerifTC-VF.ttf` (fallback: `msjhbd.ttc`)
      - Bold Sans & Burned ASS Subtitles: `msjhbd.ttc` / `Microsoft JhengHei` (fallback: `NotoSansTC-VF.ttf`)
 2. **Configuration**:
-   - Copy `example_config.yaml` to `config.yaml` and fill in `api.google_gemini_key_1..N` (7–9 keys recommended for fast zero-wait round-robin TTS).
-   - Keep `audio.google_tts_style_prompt` and `audio.google_tts_speed_hint` at the Shorts-grade 1.1x fast-paced defaults.
+   - Copy `example_config.yaml` to `config.yaml` and fill in `api.google_gemini_key_1..N` (7–9 keys recommended for reliable failover).
+   - Keep `audio` at the `gemini-3.8-flash-tts` Voice Design `B2-A` defaults (`narration_tempo: 1.08`, `background_music_volume: 0.045`, `bgm_ducking_enabled: true`).
    - Optionally point `paths.shared_assets_library_dir` and `paths.shared_music_dir` to your Shorts repo or place reusable images in `assets_library/` and BGM in `music/music.mp3`.
 3. **Commands**:
    ```powershell
@@ -88,10 +112,10 @@ To reproduce identical visual quality and speed on any new computer:
    uv run generate.py --content "content/<bundle>" --preview-storyboard
 
    # 2. Optional zero-API dry-run MP4 test
-   uv run generate.py --content "content/<bundle>" --dry-run --output "<name>_dryrun"
+   uv run generate.py --content "content/<bundle>" --dry-run --output "<topic_slug>_dryrun"
 
-   # 3. Full production render (TTS + 30fps clips + BGM + libass 1:1 subtitles + YouTube chapters)
-   uv run generate.py --content "content/<bundle>" --output "<name>"
+   # 3. Full production render (TTS + 30fps clips + ducked BGM + libass 1:1 subtitles + 1280x720 thumbnail + YouTube chapters)
+   uv run generate.py --content "content/<bundle>" --output "<topic_slug>"
    ```
 
 ---
@@ -127,22 +151,23 @@ To reproduce identical visual quality and speed on any new computer:
 ## Stage 3 (Optional): High-CTR Cover Thumbnail & YouTube Upload (`upload_youtube.py`) — Mandatory Human Review Gate
 
 - **LONG-FORM THUMBNAIL RULE (16:9 Long-Form ONLY — Shorts DO NOT need custom thumbnails)**:
-  - Before presenting any finished 16:9 long-form video for upload review, ALWAYS include a `"thumbnail"` spec in `metadata.json` and generate a crisp **1280×720 (`< 2MB` JPEG)** high-CTR cover (`output/<episode>_thumbnail.jpg`) via `generate.py` (or fast standalone `uv run generate.py --content "content/<bundle>" --output "<episode>" --thumbnail-only`).
+  - Before presenting any finished 16:9 long-form video for upload review, ALWAYS include a `"thumbnail"` spec in `metadata.json` and generate a crisp **1280×720 (`< 2MB` JPEG)** high-CTR cover (`output/<topic_slug>_thumbnail.jpg`) via `generate.py` (or fast standalone `uv run generate.py --content "content/<bundle>" --output "<topic_slug>" --thumbnail-only`).
   - Zero extra image-generation quota: reuse the episode's best portrait (`layout: "portrait_drama"`) or dramatic 16:9 hero illustration (`layout: "hero_split"`).
   - Visually inspect the generated thumbnail JPEG via `read_file` before showing it to the user: verify ultra-large mobile-legible 2-line headline (`headline_top` + `headline_bottom`), high-contrast alert `badge`, punchy left-aligned `sub_pill`, `channel_tag` (`矽谷看台股`), zero fabricated numbers, and a clean bottom-right zone (so YouTube's duration pill never covers text).
 - **HARD RULE — NEVER AUTO-UPLOAD**: After rendering any video or thumbnail, **NEVER** invoke `upload_youtube.py --confirm-upload` on your own. The user **MUST** review the finished video and thumbnail first (`審片＋審封面`).
 - **Required Sequence When User Asks to Upload**:
   1. Craft **maximum-CTR, maximum-reach, 100%-factual** YouTube metadata (zero fabricated numbers!):
-     - **Thumbnail**: 1280×720 `output/<episode>_thumbnail.jpg` (auto-discovered by `upload_youtube.py`; only +50 free quota units).
+     - **Thumbnail**: 1280×720 `output/<topic_slug>_thumbnail.jpg` (auto-discovered by `upload_youtube.py`; only +50 free quota units).
      - **Title** (`<= 40` Chinese characters so mobile never truncates the hook): strong curiosity gap + real concrete number from the script + direct personal stake (`台積電` / `0050` / `台股` / `房價` / major ticker). Always offer 1 primary title + 1 alternative.
-     - **Description**: first 2 lines packed with high-intent search keywords above the "Show more" fold -> 4 concise bullet takeaways -> exact verified `📌 章節時間軸` starting at `00:00` (from `output/<episode>_chapters.txt`) -> 1 comment-driving debate question -> financial disclaimer -> 5–7 focused `#hashtags`.
+     - **Description**: first 2 lines packed with high-intent search keywords above the "Show more" fold -> 4 concise bullet takeaways -> exact verified `📌 章節時間軸` starting at `00:00` (from `output/<topic_slug>_chapters.txt`) -> 1 comment-driving debate question -> financial disclaimer -> 5–7 focused `#hashtags`.
      - **Tags** (15–20 high-volume Taiwan + US finance keywords within YouTube's 480-char total budget).
   2. Present the clickable local `.mp4` link, the generated `_thumbnail.jpg` link, plus the full proposed title, description, tags, privacy setting, and quota estimate (`1,650 / 10,000` free daily units with thumbnail, zero AI tokens).
   3. Explicitly ask the user to review the video & thumbnail and confirm (`審片與封面確認後是否上傳？`).
   4. **ONLY after explicit user approval** for that specific video, run:
      ```powershell
-     uv run upload_youtube.py --episode "<episode_name>" --title "<approved_title>" --description-file "<desc_txt>" --tags "<comma_tags>" --privacy private --confirm-upload
+     uv run upload_youtube.py --episode "<topic_slug>" --title "<approved_title>" --description-file "<desc_txt>" --tags "<comma_tags>" --privacy private --confirm-upload
      # Or attach a reviewed thumbnail to an already-uploaded video (+50 quota):
-     uv run upload_youtube.py --video-id "<video_id>" --thumbnail "output/<episode_name>_thumbnail.jpg" --confirm-upload
+     uv run upload_youtube.py --video-id "<video_id>" --thumbnail "output/<topic_slug>_thumbnail.jpg" --confirm-upload
      ```
   5. Default to `--privacy private` (safe draft workflow & compatible with unverified Google Cloud OAuth apps) and least-privilege `youtube.upload` scope. Keep `youtube_client_secret.json` and `youtube_token.json` strictly local and gitignored.
+  6. **Post-Upload Closing Step**: Immediately archive 1–3 reusable hero/portrait illustrations to `assets_library/` (or `assets_library/people/`) and include the **「導流 Shorts 交接摘要」** (with `output/<topic_slug>_script.json`, uploaded `video_id`, and Angle A / Angle B) at the bottom of the closing report so `D:\Invest-Shorts-Generator` (Mode 4) can produce the companion feeder Shorts.
