@@ -13,7 +13,7 @@ SPOKEN_TOKEN_PATTERN = re.compile(
 )
 HIGHLIGHT_MARKUP_PATTERN = re.compile(r"\*\*(.+?)\*\*|!!(.+?)!!")
 
-SUBTITLE_RENDERER_VERSION = 7
+SUBTITLE_RENDERER_VERSION = 8
 
 # ASS BGR hex color codes (&HBBGGRR&) matching our warm editorial palette
 ASS_PLAIN_COLOR = "&H00FFFFFF&"      # White
@@ -236,7 +236,7 @@ class SubtitleRenderer:
                     units = [self._normalize_subtitle_text(text)]
                 cues = []
                 for unit in units:
-                    max_chars = 20 if self._contains_cjk(unit) else 44
+                    max_chars = 18 if self._contains_cjk(unit) else 38
                     lines = self._split_into_lines(unit, max_chars=max_chars)
                     # Keep at most 2 lines per cue for clean 16:9 reading rhythm.
                     for i in range(0, len(lines), 2):
@@ -278,11 +278,12 @@ class SubtitleRenderer:
             )
         srt_file.write_text("\n\n".join(srt_blocks) + ("\n" if srt_blocks else ""), encoding="utf-8")
 
-        # 2. Styled 16:9 ASS
-        font_size = max(36, round(self.height * 0.048))  # ~52px at 1080p (~32 CJK chars per line)
-        margin_v = max(28, round(self.height * 0.042))   # ~45px from bottom
-        margin_lr = max(60, round(self.width * 0.06))    # ~115px side margins (1690px safe width)
-        outline_px = max(2.2, round(self.height * 0.0026, 2))
+        # 2. Styled 16:9 ASS (large mobile-legible 70px at 1080p with generous 6.5% side margins)
+        font_size = max(48, round(self.height * 0.065))    # ~70px at 1080p (~22-24 CJK chars per line)
+        margin_v = max(28, round(self.height * 0.036))     # ~39px bottom breathing room
+        margin_lr = max(80, round(self.width * 0.065))     # ~125px left/right breathing room (1670px safe width)
+        outline_px = max(3.0, round(self.height * 0.0036, 2))
+        shadow_px = max(2.0, round(self.height * 0.0022, 2))
 
         ass_header = "\n".join(
             [
@@ -299,7 +300,7 @@ class SubtitleRenderer:
                 "Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
                 (
                     f"Style: Default,{self.font_name},{font_size},{ASS_PLAIN_COLOR},&H000000FF&,"
-                    f"{ASS_OUTLINE_COLOR},{ASS_SHADOW_COLOR},-1,0,0,0,100,100,1,0,1,{outline_px},1.8,2,"
+                    f"{ASS_OUTLINE_COLOR},{ASS_SHADOW_COLOR},-1,0,0,0,100,100,1.5,0,1,{outline_px},{shadow_px},2,"
                     f"{margin_lr},{margin_lr},{margin_v},1"
                 ),
                 "",

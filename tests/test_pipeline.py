@@ -118,6 +118,7 @@ def test_subtitle_renderer_writes_clean_srt_and_styled_ass(tmp_path: Path):
     assert r"{\c&H004FD5FF&}創歷史新高" in ass_text
     assert r"{\c&H006B6BFF&}急遽上升" in ass_text
     assert "WrapStyle: 0" in ass_text
+    assert "Style: Default,Microsoft JhengHei,70," in ass_text
 
 
 def test_default_audio_config_uses_gemini_38_b2a_and_ducked_bgm():
