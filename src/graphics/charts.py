@@ -7,6 +7,7 @@ from typing import Any, Dict, Tuple
 import matplotlib
 
 matplotlib.use("Agg")
+matplotlib.rcParams["axes.unicode_minus"] = False
 
 from matplotlib import font_manager
 import matplotlib.pyplot as plt

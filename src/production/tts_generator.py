@@ -109,7 +109,11 @@ class TTSGenerator:
             try:
                 self._clients[key_index] = genai.Client(
                     api_key=self._keys[key_index],
-                    http_options=types.HttpOptions(api_version="v1beta"),
+                    http_options=types.HttpOptions(
+                        api_version="v1beta",
+                        timeout=45_000,
+                        retry_options=types.HttpRetryOptions(attempts=1),
+                    ),
                 )
             except Exception as exc:
                 raise RuntimeError(f"Failed to initialize Gemini TTS: {exc}") from exc
