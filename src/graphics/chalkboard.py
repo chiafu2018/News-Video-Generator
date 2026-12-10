@@ -1,4 +1,4 @@
-"""16:9 Vintage Classroom Chalkboard Renderer for 《矽谷總經課》 (Macro Economics Mini-Class)."""
+"""16:9 Vintage Classroom Chalkboard Renderer for 《總體經濟學小教室》 (Macro Economics Mini-Class)."""
 from __future__ import annotations
 
 from functools import lru_cache
@@ -285,9 +285,9 @@ def render_macro_chalkboard_frame(
     chapter_label: str = "",
 ) -> Image.Image:
     """
-    Render the signature 16:9 《矽谷總經課》 Classroom Chalkboard scene.
+    Render the signature 16:9 《總體經濟學小教室》 Classroom Chalkboard scene.
     Visual keys supported:
-      - kicker (optional): top-left chalk pill (default: "矽谷總經課 · MACRO CLASSROOM")
+      - kicker (optional): top-left chalk pill (default: "總體經濟學小教室 · MACRO CLASSROOM")
       - lesson_tag (optional): top-right corner chalk label (falls back to chapter_label)
       - title: chalkboard main headline (chalk white + yellow double underline)
       - formula (optional, alias subtitle): core macro formula shown inside a dashed yellow chalk box
@@ -303,7 +303,7 @@ def render_macro_chalkboard_frame(
     content_w = board_right - margin_x
 
     # 1. Top Classroom Header Row
-    kicker = str(visual.get("kicker", "矽谷總經課 · MACRO CLASSROOM")).strip()
+    kicker = str(visual.get("kicker", "總體經濟學小教室 · MACRO CLASSROOM")).strip()
     lesson_tag = str(visual.get("lesson_tag") or chapter_label or "底層邏輯教室").strip()
 
     header_y = int(h * 0.052)
@@ -335,7 +335,7 @@ def render_macro_chalkboard_frame(
         draw.text((board_right - tw, header_y + 10 - tb[1]), lesson_tag, font=tag_font, fill=CHALK_MUTED)
 
     # 2. Chalk Headline + Hand-Drawn Yellow Double Underline
-    title = str(visual.get("title", "矽谷總經課：看懂底層傳導邏輯")).strip()
+    title = str(visual.get("title", "總體經濟學小教室：看懂底層傳導邏輯")).strip()
     title_font = load_font("sans_bold", max(40, int(h * 0.044)))
     title_y = int(h * 0.118)
     title_lines = wrap_text(draw, title, title_font, content_w, max_lines=1)

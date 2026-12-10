@@ -64,10 +64,11 @@ Use this skill whenever the user wants to create a **5–8 minute 16:9 horizonta
    - **100% Verified Facts, Zero Fabrication**: Cross-check at least 2–3 credible sources via `search_web` before Stage 1. Explicitly tag verification status (`✅ 已證實新聞` / `⚠️ 市場傳聞` / `🧪 情境沙盤推演`). Never invent numbers or present hypothetical estimates as verified facts.
    - **Independent Cross-Check Audit Gate (#3 — Mandatory Before Stage 2)**: After drafting the script and data specs, ALWAYS launch an **independent adversarial Fact-Check Subagent** (separate `research` subagent context — using a different model when available — with fresh `search_web` verification) to audit every single number, date, earnings figure, upcoming catalyst date, and macroeconomic causal chain. Resolve every flagged error or weak claim before generating TTS/images.
    - **BLUF / Conclusion Up Front (#6 — First 30–45s)**: NEVER hide the main takeaway until minute 5. Within `0:15–0:45` right after the opening conflict hook, explicitly state the episode's **decisive core thesis** (`先講結論：...`) so impatient viewers get immediate high-value payoff and stay for the proof, macro logic, and catalyst calendar.
-   - **Signature Channel Differentiator — 《矽谷總經課》 60-Second Plain-Language Macro Segment (#2)**:
-     - Unlike 99% of AI finance videos that merely summarize headlines, EVERY episode MUST feature a dedicated, recurring **60–75s signature teaching segment (`🏛️ 矽谷總經課｜看懂底層邏輯`)** that makes viewers bookmark and subscribe.
-     - Execute it using the **3-Step Plain-Language Formula** (never dry academic jargon) on the channel's **dedicated vintage dark-green classroom chalkboard (`visual.type: "macro_chalkboard"`)** — visually distinct from cream-paper data slides so viewers immediately recognize「《矽谷總經課》時間到了！」:
-       1. **Counter-Intuitive Hook (10s)**: Open with a crisp ritual cue (`暫停新聞 60 秒，進入矽谷總經課`) + a surprising everyday question that hooks attention (e.g., "為什麼經濟越熱、大家越怕央行升息？").
+   - **Signature Channel Differentiator — 《總體經濟學小教室》 60-Second Plain-Language Macro Segment (#2)**:
+     - **Plain-Language Terminology Rule (Mandatory)**: ALWAYS say and display the full term **「總體經濟學」** (e.g., `總體經濟學小教室`) — **NEVER** abbreviate it as `總經`, so general YouTube viewers immediately understand without finance-insider friction.
+     - Unlike 99% of AI finance videos that merely summarize headlines, EVERY episode MUST feature a dedicated, recurring **60–75s signature teaching segment (`總體經濟學小教室｜看懂底層邏輯`)** that makes viewers bookmark and subscribe.
+     - Execute it using the **3-Step Plain-Language Formula** (never dry academic jargon) on the channel's **dedicated vintage dark-green classroom chalkboard (`visual.type: "macro_chalkboard"`)** — visually distinct from cream-paper data slides so viewers immediately recognize「《總體經濟學小教室》時間到了！」:
+       1. **Counter-Intuitive Hook (10s)**: Open with a crisp ritual cue (`暫停新聞 60 秒，進入總體經濟學小教室`) + a surprising everyday question that hooks attention (e.g., "為什麼經濟越熱、大家越怕央行升息？").
        2. **3–4 Step Chalkboard Causal Chain (25–30s via `macro_chalkboard` with `formula`, `steps`, and `takeaway`)**: Visually walk through the exact cause-and-effect chain on the dark-green oak-framed chalkboard (complete with chalk tray, colored chalks, blackboard eraser, dashed formula banner, and left-to-right `wiperight` chalk-write reveal). Pick whichever core principle best fits the day's news—**repeating core principles across episodes is completely welcome** so viewers internalize them (e.g., 利率與信用傳導鏈、美債殖利率與科技股本益比折現、台幣匯率與台積電出口毛利、庫存長鞭效應、資本支出折舊時間差、實質利率與風險資產定價).
        3. **🇹🇼 Taiwan Wallet Application (25–30s via `macro_chalkboard.takeaway` + symbolic illustration / `data_chart`)**: Immediately apply that exact formula back to the day's live news and translate it into tangible Taiwan personal stakes (0050 valuation, TSMC margins, NT$15M mortgage monthly interest, or Taiwan exports).
      - Double-check textbook accuracy via the independent fact-check subagent (e.g., rate-hike transmission: `利率升高 → 企業擴張與民間房貸／借貸變貴（信用緊縮） → 企業縮手、消費降溫 → 物價漲勢趨緩（通膨下降） → 招募凍結／失業率上升`, noting higher rates *increase* government interest burden rather than immediately cutting government borrowing).
@@ -143,7 +144,7 @@ To reproduce identical visual quality and speed on any new computer:
 ### Format A (Primary): `#1 人物風暴深度拆解` (5.5–7 min, 22–26 segments)
 - **Opening Hook + BLUF Verdict (0:00–0:45)**: Dramatic contrast illustration (`image_ken_burns`) + `newspaper_highlight` -> **state the decisive core thesis upfront** (`先講結論：...`) + channel slogan (`不跟風、不猜盤——從矽谷看懂影響你荷包的底層邏輯`).
 - **Act 1 · 事件時間軸還原**: `chapter_card` -> `timeline` -> `image_ken_burns` / `data_chart` / `newspaper_highlight`.
-- **Act 2 · 背後商業權力與底層總經邏輯**: `chapter_card` -> `newspaper_highlight` -> **`macro_chalkboard` (《矽谷總經課》專屬黑板教室)** -> `portrait_split` / `image_ken_burns`.
+- **Act 2 · 背後商業權力與底層總體經濟學邏輯**: `chapter_card` -> `newspaper_highlight` -> **`macro_chalkboard` (《總體經濟學小教室》專屬黑板教室)** -> `portrait_split` / `image_ken_burns`.
 - **Act 3 · 產業基本面驗證**: `chapter_card` -> `portrait_split` -> `data_chart`.
 - **Act 4 · 台灣視角三部曲**: `chapter_card` -> Stocks/Supply Chain, Livelihood/Rates/FX, Silicon Shield/Geopolitics.
 - **Act 5 · 未來必盯大事行事曆與果決結論**: `chapter_card` -> **Upcoming Catalyst Calendar (`timeline`: verified known dates in next 1–4 weeks)** -> `scenario_matrix` -> closing `image_ken_burns` with decisive final verdict + direct comment CTA (`把你的想法打在留言區！`; disclaimer goes in YouTube description only, NOT spoken).
@@ -162,7 +163,7 @@ To reproduce identical visual quality and speed on any new computer:
 | `timeline` | 2–5 chronological milestones | 30fps `wiperight` step reveals | **0 quota** |
 | `data_chart` | Matplotlib `bar` / `line` / `area` (exact decimals) | 30fps `wipeup` / `wiperight` | **0 quota** |
 | `causal_flow` | 3–4 step supply-chain / business impact chain (editorial paper) | 30fps `fade` step reveals | **0 quota** |
-| `macro_chalkboard` | **《矽谷總經課》專屬深綠黑板教室** (`formula` + `steps` + `takeaway`, wooden frame + chalk tray/eraser) | 30fps `wiperight` chalk-write reveals | **0 quota** |
+| `macro_chalkboard` | **《總體經濟學小教室》專屬深綠黑板教室** (`formula` + `steps` + `takeaway`, wooden frame + chalk tray/eraser) | 30fps `wiperight` chalk-write reveals | **0 quota** |
 | `scenario_matrix` | 3-column What-If matrix (樂觀/基準/極端) | 30fps `fade` column reveals | **0 quota** |
 
 ---

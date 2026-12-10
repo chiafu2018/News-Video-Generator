@@ -152,9 +152,9 @@ def test_macro_chalkboard_validation_render_and_xfade_stages():
         "segments": [
             {
                 "id": "macro_01",
-                "chapter": "第二章：矽谷總經課",
-                "narration": "暫停新聞六十秒，進入矽谷總經課。",
-                "subtitles": [["暫停新聞 60 秒，進入 **矽谷總經課**"]],
+                "chapter": "第二章：總體經濟學小教室",
+                "narration": "暫停新聞六十秒，進入總體經濟學小教室。",
+                "subtitles": [["暫停新聞 60 秒，進入 **總體經濟學小教室**"]],
                 "visual": {
                     "type": "macro_chalkboard",
                     "title": "升息如何傳導到你的荷包？",
