@@ -16,7 +16,7 @@ from src.export.youtube_uploader import (
     prepare_thumbnail_file,
     resolve_episode_files,
 )
-from src.graphics.scenes import render_segment_preview_frame
+from src.graphics.scenes import build_segment_xfade_stages, render_segment_preview_frame
 from src.graphics.thumbnail import render_youtube_thumbnail
 from src.production.audio_engine import (
     build_master_audio,
@@ -145,6 +145,43 @@ def test_programmatic_scene_renderers_produce_1080p_frames(tmp_path: Path):
         frame = render_segment_preview_frame(seg, resolved_image_path=img_path, size=(1920, 1080))
         assert frame.size == (1920, 1080)
         assert frame.mode == "RGB"
+
+
+def test_macro_chalkboard_validation_render_and_xfade_stages():
+    raw = {
+        "segments": [
+            {
+                "id": "macro_01",
+                "chapter": "第二章：矽谷總經課",
+                "narration": "暫停新聞六十秒，進入矽谷總經課。",
+                "subtitles": [["暫停新聞 60 秒，進入 **矽谷總經課**"]],
+                "visual": {
+                    "type": "macro_chalkboard",
+                    "title": "升息如何傳導到你的荷包？",
+                    "formula": "利率 ↑ -> 借貸成本 ↑ -> 消費降溫 -> 通膨 ↓",
+                    "steps": [
+                        {"step": "STEP 01", "title": "央行升息", "detail": "基準利率拉高", "metric": "信用緊縮", "tone": "yellow"},
+                        {"step": "STEP 02", "title": "消費降溫", "detail": "企業與房貸縮手", "metric": "需求放緩", "tone": "sky"},
+                        {"step": "STEP 03", "title": "通膨下降", "detail": "物價漲勢趨緩", "metric": "失業微升", "tone": "mint"},
+                    ],
+                    "takeaway_label": "台灣荷包筆記",
+                    "takeaway": "1,500 萬房貸升息 1 碼，月付金多約 2,000 元。",
+                },
+            }
+        ]
+    }
+    normalized = validate_and_normalize_script(raw)
+    seg = normalized["segments"][0]
+    assert seg["visual"]["type"] == "macro_chalkboard"
+
+    preview = render_segment_preview_frame(seg, size=(1920, 1080))
+    assert preview.size == (1920, 1080)
+    assert preview.mode == "RGB"
+
+    stages, transition, xf_dur = build_segment_xfade_stages(seg, duration=14.0, size=(1920, 1080))
+    assert transition == "wiperight"
+    assert len(stages) == 4  # 3 steps + final takeaway note
+    assert xf_dur > 0
 
 
 def test_audio_sfx_and_normalization(tmp_path: Path):

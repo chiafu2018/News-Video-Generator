@@ -7,6 +7,7 @@ from typing import Any, Dict, Iterator, Tuple
 import numpy as np
 from PIL import Image, ImageDraw
 
+from src.graphics.chalkboard import render_macro_chalkboard_frame
 from src.graphics.charts import render_data_chart_frame
 from src.graphics.theme import (
     PALETTE,
@@ -22,7 +23,7 @@ from src.graphics.theme import (
 )
 
 
-SCENE_RENDERER_VERSION = 4
+SCENE_RENDERER_VERSION = 5
 
 
 # ---------------------------------------------------------------------------
@@ -820,6 +821,8 @@ def render_segment_preview_frame(
         return render_data_chart_frame(visual, size=size, progress=1.0, chapter_label=chapter_label)
     if vtype == "causal_flow":
         return render_causal_flow_frame(visual, size=size, progress=1.0, chapter_label=chapter_label)
+    if vtype == "macro_chalkboard":
+        return render_macro_chalkboard_frame(visual, size=size, progress=1.0, chapter_label=chapter_label)
     if vtype == "scenario_matrix":
         return render_scenario_matrix_frame(visual, size=size, progress=1.0, chapter_label=chapter_label)
     if vtype == "portrait_split":
@@ -932,6 +935,26 @@ def build_segment_xfade_stages(
             img = render_timeline_frame(visual, size=size, progress=p, chapter_label=chapter_label)
             dur_i = (step_dur + xf_dur) if i < n - 1 else max(0.5, safe_dur - step_dur * (n - 1))
             stages.append((img, dur_i))
+        return stages, "wiperight", xf_dur
+
+    if vtype == "macro_chalkboard":
+        items = visual.get("steps") or visual.get("nodes") or []
+        n = max(2, min(4, len(items)))
+        has_takeaway = bool(str(visual.get("takeaway") or visual.get("note") or "").strip())
+        total_stages = n + (1 if has_takeaway else 0)
+        xf_dur = min(0.45, safe_dur / (total_stages * 3.0))
+        reveal_span = safe_dur * 0.68
+        step_dur = reveal_span / total_stages
+        stages = []
+        for i in range(n):
+            p = ((i + 0.08) / float(n)) * 0.72 if (i < n - 1 or has_takeaway) else 1.0
+            img = render_macro_chalkboard_frame(visual, size=size, progress=p, chapter_label=chapter_label)
+            is_last = (i == n - 1) and not has_takeaway
+            dur_i = max(0.5, safe_dur - step_dur * (total_stages - 1)) if is_last else (step_dur + xf_dur)
+            stages.append((img, dur_i))
+        if has_takeaway:
+            img_final = render_macro_chalkboard_frame(visual, size=size, progress=1.0, chapter_label=chapter_label)
+            stages.append((img_final, max(0.5, safe_dur - step_dur * (total_stages - 1))))
         return stages, "wiperight", xf_dur
 
     if vtype in ("causal_flow", "scenario_matrix"):
@@ -1068,9 +1091,17 @@ def build_segment_keyframes(
         )
         return frames
 
-    if vtype in ("causal_flow", "scenario_matrix"):
-        render_fn = render_causal_flow_frame if vtype == "causal_flow" else render_scenario_matrix_frame
-        items = visual.get("nodes", []) if vtype == "causal_flow" else visual.get("scenarios", [])
+    if vtype in ("causal_flow", "macro_chalkboard", "scenario_matrix"):
+        render_fn = {
+            "causal_flow": render_causal_flow_frame,
+            "macro_chalkboard": render_macro_chalkboard_frame,
+            "scenario_matrix": render_scenario_matrix_frame,
+        }[vtype]
+        items = (
+            (visual.get("steps") or visual.get("nodes") or [])
+            if vtype == "macro_chalkboard"
+            else (visual.get("nodes", []) if vtype == "causal_flow" else visual.get("scenarios", []))
+        )
         n = max(2, min(4, len(items)))
         reveal_dur = safe_dur * 0.68
         step_dur = reveal_dur / n
@@ -1277,6 +1308,7 @@ def iter_segment_rgb_frames(
     render_fn = {
         "timeline": render_timeline_frame,
         "causal_flow": render_causal_flow_frame,
+        "macro_chalkboard": render_macro_chalkboard_frame,
         "scenario_matrix": render_scenario_matrix_frame,
     }[vtype]
 

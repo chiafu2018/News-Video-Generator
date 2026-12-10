@@ -14,6 +14,7 @@ VALID_VISUAL_TYPES = (
     "timeline",
     "data_chart",
     "causal_flow",
+    "macro_chalkboard",
     "scenario_matrix",
     "portrait_split",
 )
@@ -124,6 +125,12 @@ def _normalize_visual(segment: Dict[str, Any], segment_index: int) -> Dict[str, 
         if not isinstance(nodes, list) or len(nodes) < 2:
             raise ValueError(
                 f"Invalid segment {segment_index}: causal_flow requires 'nodes' list with >= 2 items"
+            )
+    elif vtype == "macro_chalkboard":
+        steps = visual.get("steps") or visual.get("nodes")
+        if not isinstance(steps, list) or len(steps) < 2:
+            raise ValueError(
+                f"Invalid segment {segment_index}: macro_chalkboard requires 'steps' (or 'nodes') list with >= 2 items"
             )
     elif vtype == "scenario_matrix":
         scenarios = visual.get("scenarios")

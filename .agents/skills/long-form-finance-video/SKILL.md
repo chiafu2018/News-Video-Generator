@@ -33,7 +33,7 @@ Use this skill whenever the user wants to create a **5–8 minute 16:9 horizonta
    - Visual composition strictly combines:
      - **5–8 Google AI Pro 16:9 editorial illustrations** (single-shot per image, rich *The Economist* / *WSJ* gouache-and-oil painterly daylight style, zero text/watermarks, uncluttered lower 18% foreground for subtitles).
      - **Optional reusable portraits** from `assets_library/people/` (even 9:16 vertical portraits fit cleanly without cropping via `portrait_split`).
-     - **Programmatic 16:9 motion graphics** (`chapter_card`, `newspaper_highlight`, `timeline`, `data_chart`, `causal_flow`, `scenario_matrix`) for **60–75%** of segments (zero image quota!).
+     - **Programmatic 16:9 motion graphics** (`chapter_card`, `newspaper_highlight`, `timeline`, `data_chart`, `causal_flow`, `macro_chalkboard`, `scenario_matrix`) for **60–75%** of segments (zero image quota!).
 
 3. **Natural Non-AI Taiwanese Voice (`gemini-3.8-flash-tts` Voice Design `B2-A`), Studio `1.08x` Pacing & Ducked Low BGM (Mandatory)**:
    - Never intentionally slow down narration to pad duration, and **NEVER** use legacy `gemini-3.1-flash-tts-preview` with robotic `"financial explainer style"` / `"Speak 1.1 faster than usual"` text hints (which introduce AI announcer stiffness and metallic cadence).
@@ -47,7 +47,7 @@ Use this skill whenever the user wants to create a **5–8 minute 16:9 horizonta
 
 4. **Jitter-Free 30fps Visual Rendering Standard (Built Into `video_engine.py`)**:
    - `image_ken_burns` MUST use **4x (8K, `7680×4320`) Lanczos supersampling** before FFmpeg `zoompan` so sub-pixel positioning eliminates integer-pixel micro-jitter.
-   - All programmatic motion graphics (`chapter_card`, `newspaper_highlight`, `data_chart`, `timeline`, `causal_flow`, `scenario_matrix`, `portrait_split`) MUST render via **native FFmpeg true-30fps `xfade`** (`wiperight` / `wipeup` / `fade`) over crisp stage PNGs — never low-fps stepped frame concat.
+   - All programmatic motion graphics (`chapter_card`, `newspaper_highlight`, `data_chart`, `timeline`, `causal_flow`, `macro_chalkboard`, `scenario_matrix`, `portrait_split`) MUST render via **native FFmpeg true-30fps `xfade`** (`wiperight` / `wipeup` / `fade`) over crisp stage PNGs — never low-fps stepped frame concat.
    - Encoder auto-probes `h264_nvenc` (requires NVIDIA driver 570+ for NVENC API 13.0 on recent FFmpeg builds) and falls back seamlessly to multithreaded `libx264 -preset veryfast -crf 20`.
 
 5. **1:1 Verbatim Subtitles Rule for Long-Form Videos (Mandatory)**:
@@ -66,10 +66,10 @@ Use this skill whenever the user wants to create a **5–8 minute 16:9 horizonta
    - **BLUF / Conclusion Up Front (#6 — First 30–45s)**: NEVER hide the main takeaway until minute 5. Within `0:15–0:45` right after the opening conflict hook, explicitly state the episode's **decisive core thesis** (`先講結論：...`) so impatient viewers get immediate high-value payoff and stay for the proof, macro logic, and catalyst calendar.
    - **Signature Channel Differentiator — 《矽谷總經課》 60-Second Plain-Language Macro Segment (#2)**:
      - Unlike 99% of AI finance videos that merely summarize headlines, EVERY episode MUST feature a dedicated, recurring **60–75s signature teaching segment (`🏛️ 矽谷總經課｜看懂底層邏輯`)** that makes viewers bookmark and subscribe.
-     - Execute it using the **3-Step Plain-Language Formula** (never dry academic jargon):
+     - Execute it using the **3-Step Plain-Language Formula** (never dry academic jargon) on the channel's **dedicated vintage dark-green classroom chalkboard (`visual.type: "macro_chalkboard"`)** — visually distinct from cream-paper data slides so viewers immediately recognize「《矽谷總經課》時間到了！」:
        1. **Counter-Intuitive Hook (10s)**: Open with a crisp ritual cue (`暫停新聞 60 秒，進入矽谷總經課`) + a surprising everyday question that hooks attention (e.g., "為什麼經濟越熱、大家越怕央行升息？").
-       2. **3–4 Step Visual Causal Chain (25–30s via `causal_flow` + symbolic illustration)**: Visually walk through the exact cause-and-effect chain in plain Taiwanese Mandarin. Pick whichever core principle best fits the day's news—**repeating core principles across episodes is completely welcome** so viewers internalize them (e.g., 利率與信用傳導鏈、美債殖利率與科技股本益比折現、台幣匯率與台積電出口毛利、庫存長鞭效應、資本支出折舊時間差、實質利率與風險資產定價).
-       3. **🇹🇼 Taiwan Wallet Application (25–30s via `callout` / `data_chart`)**: Immediately apply that exact formula back to the day's live news and translate it into tangible Taiwan personal stakes (0050 valuation, TSMC margins, NT$15M mortgage monthly interest, or Taiwan exports).
+       2. **3–4 Step Chalkboard Causal Chain (25–30s via `macro_chalkboard` with `formula`, `steps`, and `takeaway`)**: Visually walk through the exact cause-and-effect chain on the dark-green oak-framed chalkboard (complete with chalk tray, colored chalks, blackboard eraser, dashed formula banner, and left-to-right `wiperight` chalk-write reveal). Pick whichever core principle best fits the day's news—**repeating core principles across episodes is completely welcome** so viewers internalize them (e.g., 利率與信用傳導鏈、美債殖利率與科技股本益比折現、台幣匯率與台積電出口毛利、庫存長鞭效應、資本支出折舊時間差、實質利率與風險資產定價).
+       3. **🇹🇼 Taiwan Wallet Application (25–30s via `macro_chalkboard.takeaway` + symbolic illustration / `data_chart`)**: Immediately apply that exact formula back to the day's live news and translate it into tangible Taiwan personal stakes (0050 valuation, TSMC margins, NT$15M mortgage monthly interest, or Taiwan exports).
      - Double-check textbook accuracy via the independent fact-check subagent (e.g., rate-hike transmission: `利率升高 → 企業擴張與民間房貸／借貸變貴（信用緊縮） → 企業縮手、消費降溫 → 物價漲勢趨緩（通膨下降） → 招募凍結／失業率上升`, noting higher rates *increase* government interest burden rather than immediately cutting government borrowing).
    - **Mandatory Upcoming Catalyst Calendar (#4)**: Every episode MUST include a forward-looking `timeline` scene (**📅 接下來必盯大事行事曆**) listing verified known upcoming dates over the next 1–4 weeks (e.g., FOMC rate decision, CPI/PCE release, NVIDIA/TSMC/Big-Tech earnings, major AI model releases, ex-dividend/investor calls) and telling viewers exactly what to watch.
    - **Decisive Voice, Zero Spoken Disclaimer, Strong Comment CTA (#5)**:
@@ -143,7 +143,7 @@ To reproduce identical visual quality and speed on any new computer:
 ### Format A (Primary): `#1 人物風暴深度拆解` (5.5–7 min, 22–26 segments)
 - **Opening Hook + BLUF Verdict (0:00–0:45)**: Dramatic contrast illustration (`image_ken_burns`) + `newspaper_highlight` -> **state the decisive core thesis upfront** (`先講結論：...`) + channel slogan (`不跟風、不猜盤——從矽谷看懂影響你荷包的底層邏輯`).
 - **Act 1 · 事件時間軸還原**: `chapter_card` -> `timeline` -> `image_ken_burns` / `data_chart` / `newspaper_highlight`.
-- **Act 2 · 背後商業權力與底層總經邏輯**: `chapter_card` -> `newspaper_highlight` -> `causal_flow` (incorporating 1 verified macro/financial principle) -> `portrait_split` / `image_ken_burns`.
+- **Act 2 · 背後商業權力與底層總經邏輯**: `chapter_card` -> `newspaper_highlight` -> **`macro_chalkboard` (《矽谷總經課》專屬黑板教室)** -> `portrait_split` / `image_ken_burns`.
 - **Act 3 · 產業基本面驗證**: `chapter_card` -> `portrait_split` -> `data_chart`.
 - **Act 4 · 台灣視角三部曲**: `chapter_card` -> Stocks/Supply Chain, Livelihood/Rates/FX, Silicon Shield/Geopolitics.
 - **Act 5 · 未來必盯大事行事曆與果決結論**: `chapter_card` -> **Upcoming Catalyst Calendar (`timeline`: verified known dates in next 1–4 weeks)** -> `scenario_matrix` -> closing `image_ken_burns` with decisive final verdict + direct comment CTA (`把你的想法打在留言區！`; disclaimer goes in YouTube description only, NOT spoken).
@@ -151,7 +151,7 @@ To reproduce identical visual quality and speed on any new computer:
 ### Format B (Evergreen): `#3 「如果…」極端情境沙盤推演` (5.5–7 min, 20–24 segments)
 - Clearly labeled `format: "what_if_scenario"` (`🧪 情境沙盤推演`), opens with BLUF thesis in the first 45s, walks through a chronological domino simulation (`Day 1–30` -> `Day 30–180` -> `Day 180–365`) anchored in verified data, 1 macro transmission chain (`causal_flow`), and historical crash benchmarks, and closes with a **Catalyst Calendar (`timeline`)**, 3-scenario `scenario_matrix`, decisive verdict, and direct `把你的想法打在留言區！` CTA (no spoken disclaimer).
 
-### All 8 Built-In 16:9 Scene Types (Bottom 14.5% Reserved Clean for Subtitles)
+### All 9 Built-In 16:9 Scene Types (Bottom 14.5% Reserved Clean for Subtitles)
 
 | `visual.type` | Purpose | Transition / Motion | Quota Cost |
 | :--- | :--- | :--- | :--- |
@@ -161,7 +161,8 @@ To reproduce identical visual quality and speed on any new computer:
 | `newspaper_highlight` | Press clipping + yellow highlighter sweep | 30fps `wiperight` highlight | **0 quota** |
 | `timeline` | 2–5 chronological milestones | 30fps `wiperight` step reveals | **0 quota** |
 | `data_chart` | Matplotlib `bar` / `line` / `area` (exact decimals) | 30fps `wipeup` / `wiperight` | **0 quota** |
-| `causal_flow` | 3–4 step supply-chain / macro chain | 30fps `fade` step reveals | **0 quota** |
+| `causal_flow` | 3–4 step supply-chain / business impact chain (editorial paper) | 30fps `fade` step reveals | **0 quota** |
+| `macro_chalkboard` | **《矽谷總經課》專屬深綠黑板教室** (`formula` + `steps` + `takeaway`, wooden frame + chalk tray/eraser) | 30fps `wiperight` chalk-write reveals | **0 quota** |
 | `scenario_matrix` | 3-column What-If matrix (樂觀/基準/極端) | 30fps `fade` column reveals | **0 quota** |
 
 ---
